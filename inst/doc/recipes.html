@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-25">
+
+<title>Recipes for common reporting tasks</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Recipes for common reporting tasks</h1>
+
+<p class="date">2026-11-25</p>
+</header>
+
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#task-index" id="toc-task-index"><span class="header-section-number">1</span> Task index</a></li>
+  <li><a href="#installation" id="toc-installation"><span class="header-section-number">2</span> Installation</a></li>
+  <li><a href="#put-each-subtotal-with-the-rows-it-summarizes" id="toc-put-each-subtotal-with-the-rows-it-summarizes"><span class="header-section-number">3</span> Put each subtotal with the rows it summarizes</a>
+  <ul>
+  <li><a href="#keep-a-numeric-dimension-in-numeric-order" id="toc-keep-a-numeric-dimension-in-numeric-order"><span class="header-section-number">3.1</span> Keep a numeric dimension in numeric order</a></li>
+  </ul></li>
+  <li><a href="#put-the-totals-above-the-rows-they-summarize" id="toc-put-the-totals-above-the-rows-they-summarize"><span class="header-section-number">4</span> Put the totals above the rows they summarize</a>
+  <ul>
+  <li><a href="#put-the-grand-total-on-top-and-subtotals-under-their-rows" id="toc-put-the-grand-total-on-top-and-subtotals-under-their-rows"><span class="header-section-number">4.1</span> Put the grand total on top and subtotals under their rows</a></li>
+  </ul></li>
+  <li><a href="#sort-the-newest-year-first" id="toc-sort-the-newest-year-first"><span class="header-section-number">5</span> Sort the newest year first</a>
+  <ul>
+  <li><a href="#sort-a-lazy-table-the-same-way" id="toc-sort-a-lazy-table-the-same-way"><span class="header-section-number">5.1</span> Sort a lazy table the same way</a></li>
+  </ul></li>
+  <li><a href="#sort-regions-and-stores-by-revenue" id="toc-sort-regions-and-stores-by-revenue"><span class="header-section-number">6</span> Sort regions and stores by revenue</a>
+  <ul>
+  <li><a href="#keep-the-helper-column-on-a-lazy-table" id="toc-keep-the-helper-column-on-a-lazy-table"><span class="header-section-number">6.1</span> Keep the helper column on a lazy table</a></li>
+  </ul></li>
+  <li><a href="#show-the-top-stores-in-each-region-with-full-totals" id="toc-show-the-top-stores-in-each-region-with-full-totals"><span class="header-section-number">7</span> Show the top stores in each region with full totals</a></li>
+  <li><a href="#report-by-year-quarter-and-month" id="toc-report-by-year-quarter-and-month"><span class="header-section-number">8</span> Report by year, quarter and month</a></li>
+  <li><a href="#make-a-crosstab-pivot-table-with-totals-on-both-edges" id="toc-make-a-crosstab-pivot-table-with-totals-on-both-edges"><span class="header-section-number">9</span> Make a crosstab (pivot table) with totals on both edges</a>
+  <ul>
+  <li><a href="#pivot-a-lazy-result-after-collecting" id="toc-pivot-a-lazy-result-after-collecting"><span class="header-section-number">9.1</span> Pivot a lazy result after collecting</a></li>
+  </ul></li>
+  <li><a href="#show-each-crosstab-cell-as-a-percent-of-its-row-or-column" id="toc-show-each-crosstab-cell-as-a-percent-of-its-row-or-column"><span class="header-section-number">10</span> Show each crosstab cell as a percent of its row or column</a></li>
+  <li><a href="#show-each-row-as-a-percent-of-the-total" id="toc-show-each-row-as-a-percent-of-the-total"><span class="header-section-number">11</span> Show each row as a percent of the total</a></li>
+  <li><a href="#show-each-row-as-a-percent-of-a-level-further-up" id="toc-show-each-row-as-a-percent-of-a-level-further-up"><span class="header-section-number">12</span> Show each row as a percent of a level further up</a>
+  <ul>
+  <li><a href="#key-the-join-on-grouping-identity" id="toc-key-the-join-on-grouping-identity"><span class="header-section-number">12.1</span> Key the join on Grouping identity</a></li>
+  <li><a href="#the-join-on-a-database" id="toc-the-join-on-a-database"><span class="header-section-number">12.2</span> The join on a database</a></li>
+  </ul></li>
+  <li><a href="#show-only-the-subtotals-only-the-detail-or-one-level" id="toc-show-only-the-subtotals-only-the-detail-or-one-level"><span class="header-section-number">13</span> Show only the subtotals, only the detail, or one level</a>
+  <ul>
+  <li><a href="#keep-every-margin-only-the-detail-or-one-depth" id="toc-keep-every-margin-only-the-detail-or-one-depth"><span class="header-section-number">13.1</span> Keep every margin, only the detail, or one depth</a></li>
+  </ul></li>
+  <li><a href="#add-a-level-column-detail-subtotal-or-total" id="toc-add-a-level-column-detail-subtotal-or-total"><span class="header-section-number">14</span> Add a level column: detail, subtotal or total</a>
+  <ul>
+  <li><a href="#the-same-join-against-a-lazy-table" id="toc-the-same-join-against-a-lazy-table"><span class="header-section-number">14.1</span> The same join against a lazy table</a></li>
+  </ul></li>
+  <li><a href="#style-the-total-rows-in-a-printed-table" id="toc-style-the-total-rows-in-a-printed-table"><span class="header-section-number">15</span> Style the total rows in a printed table</a></li>
+  <li><a href="#report-a-mean-a-median-or-a-distinct-count" id="toc-report-a-mean-a-median-or-a-distinct-count"><span class="header-section-number">16</span> Report a mean, a median or a distinct count</a></li>
+  <li><a href="#report-a-weighted-mean" id="toc-report-a-weighted-mean"><span class="header-section-number">17</span> Report a weighted mean</a></li>
+  <li><a href="#fix-a-nested-aggregate-error-on-a-database" id="toc-fix-a-nested-aggregate-error-on-a-database"><span class="header-section-number">18</span> Fix a nested-aggregate error on a database</a></li>
+  <li><a href="#call-a-margin-verb-from-your-own-function" id="toc-call-a-margin-verb-from-your-own-function"><span class="header-section-number">19</span> Call a Margin verb from your own function</a></li>
+  </ul>
+</nav>
+<p>The other guides are organized by concept. This one is organized by task: each recipe opens with the report it builds and a local pipeline that builds it. Variants, pitfalls and what changes on a database come after that output, the longer ones under a sub-heading of their own, so you can stop at the first sub-heading when the local answer is all you need. Read the recipes in any order and skip the rest — no recipe uses a value another recipe defined, so every one starts from <a href="https://sayuks.github.io/marginplyr/man/retail_sales.html"><code>retail_sales</code></a>, the package’s 24-row example sales table, or from a small table it builds itself.</p>
+<p>Read <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html">Get started</a> first if Grouping specifications are new to you. Each recipe links to the concept guide that explains why its answer works.</p>
+<h2 data-number="1" id="task-index"><span class="header-section-number">1</span> Task index</h2>
+<p>On this page:</p>
+<ul>
+<li><a href="#put-each-subtotal-with-the-rows-it-summarizes">Put each subtotal with the rows it summarizes</a></li>
+<li><a href="#keep-a-numeric-dimension-in-numeric-order">Keep a numeric dimension in numeric order</a> once it carries a label</li>
+<li><a href="#put-the-totals-above-the-rows-they-summarize">Put the totals above the rows they summarize</a></li>
+<li><a href="#sort-the-newest-year-first">Sort the newest year first</a></li>
+<li><a href="#sort-regions-and-stores-by-revenue">Sort regions and stores by revenue</a></li>
+<li><a href="#show-the-top-stores-in-each-region-with-full-totals">Show the top stores in each region with full totals</a></li>
+<li><a href="#report-by-year-quarter-and-month">Report by year, quarter and month</a></li>
+<li><a href="#make-a-crosstab-pivot-table-with-totals-on-both-edges">Make a crosstab (pivot table) with totals on both edges</a></li>
+<li><a href="#show-each-crosstab-cell-as-a-percent-of-its-row-or-column">Show each crosstab cell as a percent of its row or column</a></li>
+<li><a href="#show-each-row-as-a-percent-of-the-total">Show each row as a percent of the total</a></li>
+<li><a href="#show-each-row-as-a-percent-of-a-level-further-up">Show each row as a percent of a level further up</a></li>
+<li><a href="#show-only-the-subtotals-only-the-detail-or-one-level">Show only the subtotals, only the detail, or one level</a></li>
+<li><a href="#add-a-level-column-detail-subtotal-or-total">Add a level column: detail, subtotal or total</a></li>
+<li><a href="#style-the-total-rows-in-a-printed-table">Style the total rows in a printed table</a></li>
+<li><a href="#report-a-mean-a-median-or-a-distinct-count">Report a mean, a median or a distinct count</a></li>
+<li><a href="#report-a-weighted-mean">Report a weighted mean</a></li>
+<li><a href="#fix-a-nested-aggregate-error-on-a-database">Fix a nested-aggregate error on a database</a></li>
+<li><a href="#call-a-margin-verb-from-your-own-function">Call a Margin verb from your own function</a></li>
+</ul>
+<p>On other pages:</p>
+<ul>
+<li>Label the total rows, each kind of total its own way, with a named <code>.margin_label</code>: <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html#labels-and-column-types">Labels and column types</a> in Get started.</li>
+<li>Show each row as a percent of the level directly above it: <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html#compare-a-summary-with-its-rollup-parent">Compare a summary with its rollup parent</a> in Get started.</li>
+<li>Keep a failure of your own warning callback separate from the summary’s error or cancellation: <em>R’s handler boundary</em> in the <a href="https://sayuks.github.io/marginplyr/man/marginplyr_conditions.html#rs-handler-boundary">condition contract</a>.</li>
+</ul>
+<h2 data-number="2" id="installation"><span class="header-section-number">2</span> Installation</h2>
+<p>Install marginplyr from GitHub:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;pak&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pkg_install</span>(<span class="st">&quot;sayuks/marginplyr&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Used for the parts of this guide that execute against a database, for the</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># crosstabs, and for the printed table.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;DBI&quot;</span>, <span class="st">&quot;duckdb&quot;</span>, <span class="st">&quot;knitr&quot;</span>, <span class="st">&quot;tidyr&quot;</span>))</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(marginplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+</div>
+<p>Nothing beyond marginplyr’s own dependencies is required. The chunks that run against a database use DuckDB, the crosstabs reshape their result with tidyr, and the printed table uses knitr, so those chunks evaluate only when the package they need is installed at the version marginplyr asks for. Where a package is missing or too old the code is still shown, but its output is absent. Everything else runs either locally or against <code>dbplyr::simulate_postgres()</code>, which needs no database and no optional package.</p>
+<h2 data-number="3" id="put-each-subtotal-with-the-rows-it-summarizes"><span class="header-section-number">3</span> Put each subtotal with the rows it summarizes</h2>
+<p>By default a Margin result promises no particular arrangement, so subtotals can land anywhere:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region         store revenue
+1  2025   East        Boston    8400
+2  2025   East      New York    4500
+3  2025   East          &lt;NA&gt;    3300
+4  2025   West San Francisco   10800
+5  2025   West       Seattle    6900
+6  2026   East        Boston   14400
+7  2026   East      New York    6600
+8  2026   East          &lt;NA&gt;    4700
+9  2026   West San Francisco   16800
+10 2026   West       Seattle   11000
+11 2025   East         Total   16200
+12 2025   West         Total   17700
+13 2026   East         Total   25700
+14 2026   West         Total   27800
+15 2025  Total         Total   33900
+16 2026  Total         Total   53500</code></pre>
+</div>
+</div>
+<p><code>.sort = &quot;last&quot;</code> asks for a Margin order instead. Within each fixed <code>.by</code> key every dimension contributes its Grouping bit — the <code>0</code>/<code>1</code> flag <code>grouping_bit()</code> returns for it, <code>1</code> where aggregation removed it — before its own value, so each subtotal sits directly beneath the rows it summarizes:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region         store revenue
+1  2025   East        Boston    8400
+2  2025   East      New York    4500
+3  2025   East          &lt;NA&gt;    3300
+4  2025   East         Total   16200
+5  2025   West San Francisco   10800
+6  2025   West       Seattle    6900
+7  2025   West         Total   17700
+8  2025  Total         Total   33900
+9  2026   East        Boston   14400
+10 2026   East      New York    6600
+11 2026   East          &lt;NA&gt;    4700
+12 2026   East         Total   25700
+13 2026   West San Francisco   16800
+14 2026   West       Seattle   11000
+15 2026   West         Total   27800
+16 2026  Total         Total   53500</code></pre>
+</div>
+</div>
+<p><code>&quot;first&quot;</code> puts each subtotal above its rows instead, as <a href="#put-the-totals-above-the-rows-they-summarize">Put the totals above the rows they summarize</a> shows. The label’s text never decides where a subtotal goes, so changing it moves nothing, and neither does the locale; whether there is a label does decide how a non-factor dimension sorts, as <a href="#keep-a-numeric-dimension-in-numeric-order">Keep a numeric dimension in numeric order</a> shows. Within a level, rows sort ascending by value. The <code>NA</code> store sorts after the named stores but still ahead of the region subtotal: each dimension contributes its Grouping bit before its missingness, so a margin outranks a missing value rather than competing with one.</p>
+<p><strong>A Margin order belongs to the object the verb returned, not to anything derived from it.</strong> Any later verb is free to reorder, and on a lazy backend one usually does — see <a href="#the-same-join-against-a-lazy-table">The same join against a lazy table</a> for a join that drops it, and the warning dbplyr gives when it does. When some other presentation order is what you want, write the key yourself as an <code>arrange()</code> you control: <a href="#sort-the-newest-year-first">Sort the newest year first</a> reverses one dimension, and <a href="#sort-regions-and-stores-by-revenue">Sort regions and stores by revenue</a> orders by a measure.</p>
+<p><a href="https://sayuks.github.io/marginplyr/vignettes/grouping_identity.html">Grouping identity</a> explains why Grouping-plan order and a Margin order answer different questions.</p>
+<h3 data-number="3.1" id="keep-a-numeric-dimension-in-numeric-order"><span class="header-section-number">3.1</span> Keep a numeric dimension in numeric order</h3>
+<p>A non-missing <code>.margin_label</code> turns the dimension into character, and the Margin order sorts the values the result holds, so a numeric dimension comes back in text order:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>months <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">month =</span> <span class="fu">c</span>(<span class="dv">2</span>L, <span class="dv">9</span>L, <span class="dv">10</span>L), <span class="at">revenue =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">300</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>months <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(month),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  month revenue
+  &lt;chr&gt;   &lt;dbl&gt;
+1 10        300
+2 2         100
+3 9         200
+4 Total     600</code></pre>
+</div>
+</div>
+<p><code>&quot;10&quot;</code> sorts before <code>&quot;2&quot;</code>. Make the column a factor first, which keeps its levels in numeric order and adds the label as a last level:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>months <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month)) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(month),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  month revenue
+  &lt;fct&gt;   &lt;dbl&gt;
+1 2         100
+2 9         200
+3 10        300
+4 Total     600</code></pre>
+</div>
+</div>
+<p>Or keep the column numeric with <code>.margin_label = NULL</code>, which shows each margin as <code>NA</code> instead of a label:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>months <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(month),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.margin_label =</span> <span class="cn">NULL</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  month revenue
+  &lt;int&gt;   &lt;dbl&gt;
+1     2     100
+2     9     200
+3    10     300
+4    NA     600</code></pre>
+</div>
+</div>
+<h2 data-number="4" id="put-the-totals-above-the-rows-they-summarize"><span class="header-section-number">4</span> Put the totals above the rows they summarize</h2>
+<p>A report that reads top-down — the grand total first, then each region’s subtotal ahead of its stores — is <code>.sort = &quot;first&quot;</code>. It is the same Margin order as <code>&quot;last&quot;</code> with every Grouping bit sorted the other way, so each subtotal sits directly above the rows it summarizes:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;first&quot;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store revenue
+1  Total         Total   87400
+2   East         Total   41900
+3   East        Boston   22800
+4   East      New York   11100
+5   East          &lt;NA&gt;    8000
+6   West         Total   45500
+7   West San Francisco   27600
+8   West       Seattle   17900</code></pre>
+</div>
+</div>
+<h3 data-number="4.1" id="put-the-grand-total-on-top-and-subtotals-under-their-rows"><span class="header-section-number">4.1</span> Put the grand total on top and subtotals under their rows</h3>
+<p>No <code>.sort</code> value mixes the two placements. Write the key as an <code>arrange()</code> instead: retain the Grouping bits, sort the region’s bit descending so the grand total comes first, and the store’s bit ascending so each region’s subtotal comes after its stores. Each value follows its bit, missing values last, as in the Margin order:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(rb), <span class="fu">is.na</span>(region), region, sb, <span class="fu">is.na</span>(store), store) <span class="sc">|&gt;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>rb, <span class="sc">-</span>sb)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store revenue
+1  Total         Total   87400
+2   East        Boston   22800
+3   East      New York   11100
+4   East          &lt;NA&gt;    8000
+5   East         Total   41900
+6   West San Francisco   27600
+7   West       Seattle   17900
+8   West         Total   45500</code></pre>
+</div>
+</div>
+<p><a href="#sort-the-newest-year-first">Sort the newest year first</a> writes the same kind of key with one value reversed.</p>
+<h2 data-number="5" id="sort-the-newest-year-first"><span class="header-section-number">5</span> Sort the newest year first</h2>
+<p><code>.sort = &quot;last&quot;</code> lists every dimension’s values in ascending order, so 2025 comes before 2026. To put the newest year at the top and keep each subtotal under its own rows, write that order out as an <code>arrange()</code> and reverse one term. The order takes each dimension in turn and sorts on its Grouping bit — the <code>0</code>/<code>1</code> flag <code>grouping_bit()</code> returns, <code>1</code> where aggregation removed the dimension — then on whether its value is missing, then on the value. Retain the bits in the summary, and put <code>desc()</code> on the year’s value:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">yb =</span> <span class="fu">grouping_bit</span>(year),</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(year, region)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(yb, <span class="fu">is.na</span>(year), <span class="fu">desc</span>(year), rb, <span class="fu">is.na</span>(region), region) <span class="sc">|&gt;</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>yb, <span class="sc">-</span>rb)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region revenue
+1  2026   East   25700
+2  2026   West   27800
+3  2026  Total   53500
+4  2025   East   16200
+5  2025   West   17700
+6  2025  Total   33900
+7 Total  Total   87400</code></pre>
+</div>
+</div>
+<p>2026 sits above 2025 and each subtotal is still under its own rows, because everything ahead of the reversed term is what it was. <code>desc(year)</code> gets the years right only because the label has made <code>year</code> text and every year has four digits; for a numeric dimension whose values differ in length, give the key a factor or use <code>.margin_label = NULL</code>, as in <a href="#keep-a-numeric-dimension-in-numeric-order">Keep a numeric dimension in numeric order</a>.</p>
+<p><em>Margin order</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#margin-order"><code>margin_verbs</code> reference</a> states the whole key.</p>
+<h3 data-number="5.1" id="sort-a-lazy-table-the-same-way"><span class="header-section-number">5.1</span> Sort a lazy table the same way</h3>
+<p>The Grouping bits of a <code>rollup()</code> are computed in the query underneath the one the ordering sits in, so dropping them with <code>select()</code> keeps the order, and the pipeline runs on a database unchanged. It writes <code>na.rm = TRUE</code> in both places so that the results match: locally a missing measure makes every subtotal and total that includes it <code>NA</code>, while a SQL aggregate always drops missing values, and dbplyr warns when <code>na.rm = TRUE</code> is absent:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># `shared_home = FALSE` keeps DuckDB&#39;s extension cache and stored secrets in</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the session&#39;s temporary directory rather than in `~/.duckdb`.</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(con, retail_sales, <span class="st">&quot;retail_sales&quot;</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">yb =</span> <span class="fu">grouping_bit</span>(year),</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(year, region)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(yb, <span class="fu">is.na</span>(year), <span class="fu">desc</span>(year), rb, <span class="fu">is.na</span>(region), region) <span class="sc">|&gt;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>yb, <span class="sc">-</span>rb) <span class="sc">|&gt;</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 3
+  year  region revenue
+  &lt;chr&gt; &lt;chr&gt;    &lt;dbl&gt;
+1 2026  East     25700
+2 2026  West     27800
+3 2026  Total    53500
+4 2025  East     16200
+5 2025  West     17700
+6 2025  Total    33900
+7 Total Total    87400</code></pre>
+</div>
+</div>
+<h2 data-number="6" id="sort-regions-and-stores-by-revenue"><span class="header-section-number">6</span> Sort regions and stores by revenue</h2>
+<p>A report that lists the largest region first, and the largest store first within each region, orders on a number no column holds yet: each region’s revenue, on every one of its rows. That number is already in the result as the region’s subtotal row, so a grouped <code>mutate()</code> can copy it onto the region’s rows before the <code>arrange()</code>. <code>rb</code> and <code>sb</code> are the region’s and the store’s Grouping bits — the <code>0</code>/<code>1</code> flag <code>grouping_bit()</code> returns, <code>1</code> where aggregation removed the dimension — and the <code>sb</code> term keeps each subtotal under its own stores:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(rb, region),</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_revenue =</span> <span class="fu">max</span>(<span class="fu">ifelse</span>(sb <span class="sc">==</span> <span class="dv">1</span>, revenue, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(rb, <span class="fu">desc</span>(region_revenue), region, sb, <span class="fu">desc</span>(revenue), store) <span class="sc">|&gt;</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, revenue)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store revenue
+1   West San Francisco   27600
+2   West       Seattle   17900
+3   West         Total   45500
+4   East        Boston   22800
+5   East      New York   11100
+6   East          &lt;NA&gt;    8000
+7   East         Total   41900
+8  Total         Total   87400</code></pre>
+</div>
+</div>
+<p>The <code>mutate()</code> groups by <code>rb</code> as well as <code>region</code> because a displayed value does not say which grouping set a row came from. With <code>.margin_label = NULL</code>, the grand-total row and the rows whose region is missing in the source both show <code>NA</code>. Grouped on <code>region</code> alone they share one group, and the region with no name is ranked by the grand total. A source region equal to the label meets the grand-total row the same way. Keying on the Grouping bit and the value together is the rule <a href="#show-each-row-as-a-percent-of-a-level-further-up">Show each row as a percent of a level further up</a> states for a join key.</p>
+<p>A fixed <code>.by</code> key on the verb belongs in both steps. Add <code>year</code> to the <code>mutate()</code>’s <code>.by</code>, so that each year’s regions are ranked by that year’s subtotal, and put <code>year</code> first in the <code>arrange()</code>, so that the years do not interleave:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(year, rb, region),</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_revenue =</span> <span class="fu">max</span>(<span class="fu">ifelse</span>(sb <span class="sc">==</span> <span class="dv">1</span>, revenue, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(year, rb, <span class="fu">desc</span>(region_revenue), region, sb, <span class="fu">desc</span>(revenue), store) <span class="sc">|&gt;</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, region, store, revenue)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region         store revenue
+1  2025   West San Francisco   10800
+2  2025   West       Seattle    6900
+3  2025   West         Total   17700
+4  2025   East        Boston    8400
+5  2025   East      New York    4500
+6  2025   East          &lt;NA&gt;    3300
+7  2025   East         Total   16200
+8  2025  Total         Total   33900
+9  2026   West San Francisco   16800
+10 2026   West       Seattle   11000
+11 2026   West         Total   27800
+12 2026   East        Boston   14400
+13 2026   East      New York    6600
+14 2026   East          &lt;NA&gt;    4700
+15 2026   East         Total   25700
+16 2026  Total         Total   53500</code></pre>
+</div>
+</div>
+<p>A deeper rollup needs one such helper per level that is ordered by a measure. For example, in <code>rollup(region, store, product)</code>, ranking stores within their region needs a store-level helper keyed on <code>rb</code>, <code>region</code>, <code>sb</code> and <code>store</code>.</p>
+<h3 data-number="6.1" id="keep-the-helper-column-on-a-lazy-table"><span class="header-section-number">6.1</span> Keep the helper column on a lazy table</h3>
+<p>On a lazy backend, dropping a helper column can cost the order. Whether it does is decided by the query dbplyr builds, which this package does not own — but you are told when it happens, either by dbplyr warning that it discarded an <code>ORDER BY</code> or by the database refusing a query that orders on a column no longer in it.</p>
+<p>A Grouping bit can be dropped, because it is computed in the query underneath the one the ordering sits in. <code>region_revenue</code> cannot: you computed it after the summary, so it is in the same query as the ordering, and dropping it leaves an <code>ORDER BY</code> naming a column that is gone:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(con, retail_sales, <span class="st">&quot;retail_sales&quot;</span>)</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(rb, region),</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_revenue =</span> <span class="fu">max</span>(<span class="fu">ifelse</span>(sb <span class="sc">==</span> <span class="dv">1</span>, revenue, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(rb, <span class="fu">desc</span>(region_revenue), region, sb, <span class="fu">desc</span>(revenue), store) <span class="sc">|&gt;</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, revenue) <span class="sc">|&gt;</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `collect()`:
+! Failed to collect lazy table.
+Caused by error in `DBI::dbSendQuery()`:
+! Binder Error: Referenced column &quot;region_revenue&quot; not found in FROM clause!
+Candidate bindings: &quot;region&quot;, &quot;revenue&quot;, &quot;rb&quot;
+
+LINE 22: ORDER BY rb, region_revenue DESC, region, sb, revenue DESC, store
+                      ^^^^^^^^^^^^^^
+ℹ Context: rapi_prepare
+ℹ Error type: BINDER</code></pre>
+</div>
+</div>
+<p>Keep the column and the result stays lazy and stays ordered, at the cost of carrying it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(rb, region),</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_revenue =</span> <span class="fu">max</span>(<span class="fu">ifelse</span>(sb <span class="sc">==</span> <span class="dv">1</span>, revenue, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(rb, <span class="fu">desc</span>(region_revenue), region, sb, <span class="fu">desc</span>(revenue), store) <span class="sc">|&gt;</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 6
+  region store         revenue    rb    sb region_revenue
+  &lt;chr&gt;  &lt;chr&gt;           &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;          &lt;dbl&gt;
+1 West   San Francisco   27600     0     0          45500
+2 West   Seattle         17900     0     0          45500
+3 West   Total           45500     0     1          45500
+4 East   Boston          22800     0     0          41900
+5 East   New York        11100     0     0          41900
+6 East   &lt;NA&gt;             8000     0     0          41900
+7 East   Total           41900     0     1          41900
+8 Total  Total           87400     1     1          87400</code></pre>
+</div>
+</div>
+<p><code>collect()</code> before the <code>select()</code> is the other way, and gives up laziness to get a report with no helper columns in it.</p>
+<h2 data-number="7" id="show-the-top-stores-in-each-region-with-full-totals"><span class="header-section-number">7</span> Show the top stores in each region with full totals</h2>
+<p>A report that lists each region’s two largest stores still owes the reader each region’s whole revenue in its subtotal. Summarize first, then rank the detail rows within each region and keep the top ones together with every margin row. <code>rb</code> and <code>sb</code> are the region’s and the store’s Grouping bits, and <code>min_rank()</code> gives the margin rows no rank:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(rb, region),</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_rank =</span> <span class="fu">min_rank</span>(<span class="fu">desc</span>(<span class="fu">ifelse</span>(sb <span class="sc">==</span> <span class="dv">0</span>L, revenue, <span class="cn">NA</span>)))</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sb <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">|</span> store_rank <span class="sc">&lt;=</span> <span class="dv">2</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, revenue, store_rank)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store revenue store_rank
+1   East        Boston   22800          1
+2   East      New York   11100          2
+3   East         Total   41900         NA
+4   West San Francisco   27600          1
+5   West       Seattle   17900          2
+6   West         Total   45500         NA
+7  Total         Total   87400         NA</code></pre>
+</div>
+</div>
+<p>East’s subtotal is still 41900, although its unnamed store is not listed. Keeping only the top stores <em>before</em> the summary is the mistake to avoid: the dropped store then leaves every total that includes it, and East’s subtotal and the grand total shrink to the stores shown. The <code>mutate()</code> groups by <code>rb</code> as well as <code>region</code> for the reason <a href="#sort-regions-and-stores-by-revenue">Sort regions and stores by revenue</a> gives.</p>
+<h2 data-number="8" id="report-by-year-quarter-and-month"><span class="header-section-number">8</span> Report by year, quarter and month</h2>
+<p>A calendar hierarchy is a <code>rollup()</code> over date parts, and the parts are ordinary columns: derive them with <code>mutate()</code> before the summary. Make the month a factor with the calendar’s levels, because the Margin order sorts the values the result holds and month names sort alphabetically, Feb before Jan:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>orders <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">date =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;2025-01-15&quot;</span>, <span class="st">&quot;2025-02-03&quot;</span>, <span class="st">&quot;2025-11-20&quot;</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;2026-01-08&quot;</span>, <span class="st">&quot;2026-04-30&quot;</span>, <span class="st">&quot;2026-05-12&quot;</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  )),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue =</span> <span class="fu">c</span>(<span class="dv">120</span>, <span class="dv">80</span>, <span class="dv">200</span>, <span class="dv">150</span>, <span class="dv">90</span>, <span class="dv">60</span>)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>orders <span class="sc">|&gt;</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(date, <span class="st">&quot;%Y&quot;</span>)),</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">quarter =</span> <span class="fu">quarters</span>(date),</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">month =</span> <span class="fu">factor</span>(</span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>      month.abb[<span class="fu">as.integer</span>(<span class="fu">format</span>(date, <span class="st">&quot;%m&quot;</span>))],</span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> month.abb</span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(year, quarter, month),</span>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 13 × 4
+   year  quarter month revenue
+   &lt;chr&gt; &lt;chr&gt;   &lt;fct&gt;   &lt;dbl&gt;
+ 1 2025  Q1      Jan       120
+ 2 2025  Q1      Feb        80
+ 3 2025  Q1      Total     200
+ 4 2025  Q4      Nov       200
+ 5 2025  Q4      Total     200
+ 6 2025  Total   Total     400
+ 7 2026  Q1      Jan       150
+ 8 2026  Q1      Total     150
+ 9 2026  Q2      Apr        90
+10 2026  Q2      May        60
+11 2026  Q2      Total     150
+12 2026  Total   Total     300
+13 Total Total   Total     700</code></pre>
+</div>
+</div>
+<p><code>month.abb</code> and <code>quarters()</code> give the same names in every locale, where <code>months()</code> and <code>format(date, &quot;%b&quot;)</code> follow the session’s language. The quarters need no factor, since <code>&quot;Q1&quot;</code> to <code>&quot;Q4&quot;</code> already sort in calendar order. <a href="#keep-a-numeric-dimension-in-numeric-order">Keep a numeric dimension in numeric order</a> explains why the label turns <code>year</code> into text.</p>
+<h2 data-number="9" id="make-a-crosstab-pivot-table-with-totals-on-both-edges"><span class="header-section-number">9</span> Make a crosstab (pivot table) with totals on both edges</h2>
+<p>A crosstab, or pivot table, puts one dimension down the side, another across the top, and a total on both edges: products as rows, stores as columns, a <code>Total</code> column on the right and a <code>Total</code> row at the bottom. <code>cube()</code> produces every cell of that table, including both sets of totals and their corner, <code>tidyr::pivot_wider()</code> lays it out, and <code>relocate()</code> puts the <code>Total</code> column last:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(product, store),</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> store, <span class="at">values_from =</span> revenue) <span class="sc">|&gt;</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(Total, <span class="at">.after =</span> <span class="fu">last_col</span>())</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 7
+  product    Seattle  `NA` Boston `San Francisco` `New York` Total
+  &lt;chr&gt;        &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;
+1 Headphones    5900  8000     NA              NA         NA 13900
+2 Laptop          NA    NA  22800           27600         NA 50400
+3 Monitor      12000    NA     NA              NA      11100 23100
+4 Total        17900  8000  22800           27600      11100 87400</code></pre>
+</div>
+</div>
+<p><strong>The row order does not place the columns.</strong> <code>pivot_wider()</code> creates a column for each store in the order it first meets that store in the rows. <code>.sort = &quot;last&quot;</code> puts the <code>Total</code> row at the bottom, but the first product’s rows name only the stores that sold it, so without the <code>relocate()</code> the <code>Total</code> column lands after those stores, ahead of the rest.</p>
+<p>Two kinds of empty cell come out of the pivot. A store that is missing in the source becomes a column named <code>NA</code>, beside the named stores. A product and store with no rows between them is <code>NA</code> in the wide table, because there is no summary row for that cell; pass <code>values_fill = 0</code> to <code>pivot_wider()</code> when such a cell should read as zero revenue.</p>
+<h3 data-number="9.1" id="pivot-a-lazy-result-after-collecting"><span class="header-section-number">9.1</span> Pivot a lazy result after collecting</h3>
+<p>On a lazy table <code>pivot_wider()</code> builds the wide table in SQL. That query reads the sorted summary as a subquery, so dbplyr drops the Margin order and warns, as in <a href="#the-same-join-against-a-lazy-table">The same join against a lazy table</a>. The columns and rows then come in whatever order the database produces them, so neither <code>Total</code> has to land on its edge:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(con, retail_sales, <span class="st">&quot;retail_sales&quot;</span>)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>duckdb_crosstab <span class="ot">&lt;-</span> duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(product, store),</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>duckdb_crosstab <span class="sc">|&gt;</span></span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> store, <span class="at">values_from =</span> revenue) <span class="sc">|&gt;</span></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: ORDER BY is ignored in subqueries without LIMIT
+ℹ Do you need to move arrange() later in the pipeline or use window_order() instead?
+ORDER BY is ignored in subqueries without LIMIT
+ℹ Do you need to move arrange() later in the pipeline or use window_order() instead?</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 7
+  product    Boston  `NA` `New York` `San Francisco` Seattle Total
+  &lt;chr&gt;       &lt;dbl&gt; &lt;dbl&gt;      &lt;dbl&gt;           &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;
+1 Headphones     NA  8000         NA              NA    5900 13900
+2 Monitor        NA    NA      11100              NA   12000 23100
+3 Laptop      22800    NA         NA           27600      NA 50400
+4 Total       22800  8000      11100           27600   17900 87400</code></pre>
+</div>
+</div>
+<p>The summary is one row per cell, so collecting it first costs little, and the local pivot then reads the rows in Margin order:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>duckdb_crosstab <span class="sc">|&gt;</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">|&gt;</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> store, <span class="at">values_from =</span> revenue) <span class="sc">|&gt;</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(Total, <span class="at">.after =</span> <span class="fu">last_col</span>())</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 7
+  product    Seattle  `NA` Boston `San Francisco` `New York` Total
+  &lt;chr&gt;        &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;
+1 Headphones    5900  8000     NA              NA         NA 13900
+2 Laptop          NA    NA  22800           27600         NA 50400
+3 Monitor      12000    NA     NA              NA      11100 23100
+4 Total        17900  8000  22800           27600      11100 87400</code></pre>
+</div>
+</div>
+<h2 data-number="10" id="show-each-crosstab-cell-as-a-percent-of-its-row-or-column"><span class="header-section-number">10</span> Show each crosstab cell as a percent of its row or column</h2>
+<p>A crosstab of percents — each product’s revenue split across channels, with the totals still on both edges — divides every cell by its row’s <code>Total</code>. The share helpers do not reach it: <code>share_of_parent()</code> refuses a <code>cube()</code>, which has no single parent level, and <code>share_of_total()</code> with <code>.by = product</code> gives the row percents but has no all-products row to show. Retain both Grouping bits instead, and divide each cell by the cell of its row whose channel bit is one — grouped by the product’s bit and value, for the reason <a href="#sort-regions-and-stores-by-revenue">Sort regions and stores by revenue</a> gives:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pb =</span> <span class="fu">grouping_bit</span>(product),</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">cb =</span> <span class="fu">grouping_bit</span>(channel),</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(product, channel),</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(pb, product),</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">pct_of_row =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> revenue <span class="sc">/</span> revenue[cb <span class="sc">==</span> <span class="dv">1</span>L], <span class="dv">1</span>)</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(product, channel, pct_of_row) <span class="sc">|&gt;</span></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> channel, <span class="at">values_from =</span> pct_of_row) <span class="sc">|&gt;</span></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(Total, <span class="at">.after =</span> <span class="fu">last_col</span>())</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+  product    Online Store Total
+  &lt;chr&gt;       &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 Headphones   80.6  19.4   100
+2 Laptop       45.2  54.8   100
+3 Monitor      35.1  64.9   100
+4 Total        48.2  51.8   100</code></pre>
+</div>
+</div>
+<p>Every row reads 100 in its <code>Total</code> column, and the <code>Total</code> row splits all revenue across channels. For percents of each column, swap the roles: group by the channel’s bit and value, and divide by the row whose product bit is one:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pb =</span> <span class="fu">grouping_bit</span>(product),</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">cb =</span> <span class="fu">grouping_bit</span>(channel),</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(product, channel),</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> <span class="fu">c</span>(cb, channel),</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">pct_of_column =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> revenue <span class="sc">/</span> revenue[pb <span class="sc">==</span> <span class="dv">1</span>L], <span class="dv">1</span>)</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(product, channel, pct_of_column) <span class="sc">|&gt;</span></span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> channel, <span class="at">values_from =</span> pct_of_column) <span class="sc">|&gt;</span></span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(Total, <span class="at">.after =</span> <span class="fu">last_col</span>())</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+  product    Online Store Total
+  &lt;chr&gt;       &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 Headphones   26.6   6    15.9
+2 Laptop       54.2  60.9  57.7
+3 Monitor      19.2  33.1  26.4
+4 Total       100   100   100  </code></pre>
+</div>
+</div>
+<h2 data-number="11" id="show-each-row-as-a-percent-of-the-total"><span class="header-section-number">11</span> Show each row as a percent of the total</h2>
+<p>A percent-of-total column divides each row by a total, and the report decides which one: each year’s own total, or the whole table’s. <code>share_of_total()</code> divides a summary by the same summary on the Grand total set and returns the fraction; multiply it by 100 for a percent. Which rows that set covers is decided by the fixed <code>.by</code> keys, and that is the whole of the choice. With <code>.by = year</code>, each year is its own denominator:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">share_of_year =</span> <span class="fu">share_of_total</span>(revenue),</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region),</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  year region revenue share_of_year
+1 2025   East   16200     0.4778761
+2 2025   West   17700     0.5221239
+3 2025  Total   33900     1.0000000
+4 2026   East   25700     0.4803738
+5 2026   West   27800     0.5196262
+6 2026  Total   53500     1.0000000</code></pre>
+</div>
+</div>
+<p>The region rows inside each year add up to one, and 2025 contributes nothing to 2026’s denominator. The year’s own row is the denominator, so its share is one by definition rather than by addition. Move the dimension out of <code>.by</code> and into the Grouping specification, and the same helper measures against the whole table instead:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">share_overall =</span> <span class="fu">share_of_total</span>(revenue),</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(year, region),</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region revenue share_overall
+1  2025   East   16200     0.1853547
+2  2025   West   17700     0.2025172
+3  2025  Total   33900     0.3878719
+4  2026   East   25700     0.2940503
+5  2026   West   27800     0.3180778
+6  2026  Total   53500     0.6121281
+7 Total  Total   87400     1.0000000</code></pre>
+</div>
+</div>
+<p>Now every row is a share of all four region-years together, and the year rows are subtotals rather than partitions. Both calls are correct; they answer different questions, and <code>.by</code> is what distinguishes them.</p>
+<p><strong>On SQLite and on a simulated connection, either call is refused until it sets <code>.check_share_source = FALSE</code>.</strong> marginplyr establishes that a share’s source is a number by asking the dialect, and SQLite answers <code>sum()</code> of text with a number while a simulator executes nothing to ask. <a href="https://sayuks.github.io/marginplyr/vignettes/database_backends.html#parent-shares-use-a-staged-lazy-query">Parent shares use a staged lazy query</a> states the rule; DuckDB runs both calls unchanged.</p>
+<p>For a denominator one rollup level up rather than at the top, use <code>share_of_parent()</code>. The <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html"><code>share_of_parent()</code> reference</a> documents both helpers, and <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html#compare-a-summary-with-the-whole">Compare a summary with the whole</a> compares them side by side. For a level between the two, <a href="#show-each-row-as-a-percent-of-a-level-further-up">Show each row as a percent of a level further up</a> runs the same <code>.by</code> lever the other way.</p>
+<h2 data-number="12" id="show-each-row-as-a-percent-of-a-level-further-up"><span class="header-section-number">12</span> Show each row as a percent of a level further up</h2>
+<p>In a three-level report an ordinary question sits between the parent and the top: what fraction of its <em>region</em> is a channel row? <code>share_of_parent()</code> divides by the level immediately above and <code>share_of_total()</code> by the top. A store’s parent is its region, but a channel’s is its store, so neither helper answers it as written.</p>
+<p>Move the ancestor dimension into <code>.by</code>. The Grand total set of a fixed partition is that partition’s own total, so <code>share_of_total()</code> measures against the region with no join and no key of your own:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">share_of_region =</span> <span class="fu">share_of_total</span>(revenue),</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> region,</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(store, channel),</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   region         store channel revenue share_of_region
+1    East        Boston  Online   13200      0.31503580
+2    East        Boston   Store    9600      0.22911695
+3    East        Boston   Total   22800      0.54415274
+4    East      New York  Online    3000      0.07159905
+5    East      New York   Store    8100      0.19331742
+6    East      New York   Total   11100      0.26491647
+7    East          &lt;NA&gt;  Online    8000      0.19093079
+8    East          &lt;NA&gt;   Total    8000      0.19093079
+9    East         Total   Total   41900      1.00000000
+10   West San Francisco  Online    9600      0.21098901
+11   West San Francisco   Store   18000      0.39560440
+12   West San Francisco   Total   27600      0.60659341
+13   West       Seattle  Online    8300      0.18241758
+14   West       Seattle   Store    9600      0.21098901
+15   West       Seattle   Total   17900      0.39340659
+16   West         Total   Total   45500      1.00000000</code></pre>
+</div>
+</div>
+<p>Placement is what chooses a denominator, and this is the lever from <a href="#show-each-row-as-a-percent-of-the-total">Show each row as a percent of the total</a> run the other way: move a column out of <code>.by</code> to pool partitions, move it in to measure against it.</p>
+<p>What the move costs is the levels above the ancestor. <code>region</code> is a fixed key, so no grouping set of the plan pools regions and the result has no all-regions row. When a report needs both — a share against an ancestor level <em>and</em> the levels above it — read the ancestor level out of the result and join it back.</p>
+<p>The example below measures against the store level rather than the region, because <code>store</code> is the dimension with a missing source value, and the join key has to tell that value apart from a margin. It adds <code>product</code> so that the store is not the channel row’s parent, which <code>share_of_parent()</code> would already answer: in <code>rollup(region, store, product, channel)</code> the parent of a channel row is its product, and the store level <code>(region, store)</code> is two levels further up. Select that level and keep the revenue under a name of its own:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>store_totals <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_absent =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_absent =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">product_absent =</span> <span class="fu">grouping_bit</span>(product),</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">channel_absent =</span> <span class="fu">grouping_bit</span>(channel),</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel)</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>    region_absent <span class="sc">==</span> <span class="dv">0</span>L,</span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>    store_absent <span class="sc">==</span> <span class="dv">0</span>L,</span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>    product_absent <span class="sc">==</span> <span class="dv">1</span>L,</span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>    channel_absent <span class="sc">==</span> <span class="dv">1</span>L</span>
+<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, region_absent, store, store_absent, store_revenue)</span>
+<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-18"><a href="#cb51-18" aria-hidden="true" tabindex="-1"></a>store_totals</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region region_absent         store store_absent store_revenue
+1   East             0        Boston            0         22800
+2   East             0      New York            0         11100
+3   East             0          &lt;NA&gt;            0          8000
+4   West             0 San Francisco            0         27600
+5   West             0       Seattle            0         17900</code></pre>
+</div>
+</div>
+<p>Then summarize the whole rollup, retain the same bits, and divide. The division is ordinary R, so a zero denominator gives <code>NaN</code> where the share helpers give <code>NA</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_absent =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_absent =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel),</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>    store_totals,</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;region_absent&quot;</span>, <span class="st">&quot;store&quot;</span>, <span class="st">&quot;store_absent&quot;</span>),</span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">na_matches =</span> <span class="st">&quot;na&quot;</span></span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share_of_store =</span> revenue <span class="sc">/</span> store_revenue) <span class="sc">|&gt;</span></span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, product, channel, revenue, share_of_store)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   region         store    product channel revenue share_of_store
+1    East        Boston     Laptop  Online   13200      0.5789474
+2    East        Boston     Laptop   Store    9600      0.4210526
+3    East        Boston     Laptop   Total   22800      1.0000000
+4    East        Boston      Total   Total   22800      1.0000000
+5    East      New York    Monitor  Online    3000      0.2702703
+6    East      New York    Monitor   Store    8100      0.7297297
+7    East      New York    Monitor   Total   11100      1.0000000
+8    East      New York      Total   Total   11100      1.0000000
+9    East          &lt;NA&gt; Headphones  Online    8000      1.0000000
+10   East          &lt;NA&gt; Headphones   Total    8000      1.0000000
+11   East          &lt;NA&gt;      Total   Total    8000      1.0000000
+12   East         Total      Total   Total   41900             NA
+13   West San Francisco     Laptop  Online    9600      0.3478261
+14   West San Francisco     Laptop   Store   18000      0.6521739
+15   West San Francisco     Laptop   Total   27600      1.0000000
+16   West San Francisco      Total   Total   27600      1.0000000
+17   West       Seattle Headphones  Online    3200      0.1787709
+18   West       Seattle Headphones   Store    2700      0.1508380
+19   West       Seattle Headphones   Total    5900      0.3296089
+20   West       Seattle    Monitor  Online    5100      0.2849162
+21   West       Seattle    Monitor   Store    6900      0.3854749
+22   West       Seattle    Monitor   Total   12000      0.6703911
+23   West       Seattle      Total   Total   17900      1.0000000
+24   West         Total      Total   Total   45500             NA
+25  Total         Total      Total   Total   87400             NA</code></pre>
+</div>
+</div>
+<p>The store with no name gets its own denominator, and the two levels that have no store — the region subtotals and the grand total — get <code>NA</code> rather than a number.</p>
+<p>The share helpers take no argument naming an ancestor level, so this join is how a report reaches one together with the levels above it. Two things make the join come out right, and neither announces itself: the Grouping bits in its key, and <code>na_matches = &quot;na&quot;</code> on a database.</p>
+<h3 data-number="12.1" id="key-the-join-on-grouping-identity"><span class="header-section-number">12.1</span> Key the join on Grouping identity</h3>
+<p>The level is selected by <code>grouping_bit()</code> rather than by a Margin label, for the reason <a href="#show-only-the-subtotals-only-the-detail-or-one-level">Show only the subtotals, only the detail, or one level</a> gives: a source value can equal the label. The same argument reaches the join key, which is why each dimension’s bit travels beside its value. Without the bits, a row whose store is <em>omitted</em> joins to the row whose store is <em>missing in the source</em>, because both display the same thing. With <code>.margin_label = NULL</code> they are both <code>NA</code> and the result is a number rather than a gap:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>label_free_totals <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_absent =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_absent =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">product_absent =</span> <span class="fu">grouping_bit</span>(product),</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">channel_absent =</span> <span class="fu">grouping_bit</span>(channel),</span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel),</span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.margin_label =</span> <span class="cn">NULL</span></span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a>    region_absent <span class="sc">==</span> <span class="dv">0</span>L,</span>
+<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a>    store_absent <span class="sc">==</span> <span class="dv">0</span>L,</span>
+<span id="cb55-14"><a href="#cb55-14" aria-hidden="true" tabindex="-1"></a>    product_absent <span class="sc">==</span> <span class="dv">1</span>L,</span>
+<span id="cb55-15"><a href="#cb55-15" aria-hidden="true" tabindex="-1"></a>    channel_absent <span class="sc">==</span> <span class="dv">1</span>L</span>
+<span id="cb55-16"><a href="#cb55-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb55-17"><a href="#cb55-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, store_revenue)</span>
+<span id="cb55-18"><a href="#cb55-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-19"><a href="#cb55-19" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb55-20"><a href="#cb55-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb55-21"><a href="#cb55-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb55-22"><a href="#cb55-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel),</span>
+<span id="cb55-23"><a href="#cb55-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">.margin_label =</span> <span class="cn">NULL</span>,</span>
+<span id="cb55-24"><a href="#cb55-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb55-25"><a href="#cb55-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb55-26"><a href="#cb55-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(label_free_totals, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;store&quot;</span>), <span class="at">na_matches =</span> <span class="st">&quot;na&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb55-27"><a href="#cb55-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share_of_store =</span> revenue <span class="sc">/</span> store_revenue) <span class="sc">|&gt;</span></span>
+<span id="cb55-28"><a href="#cb55-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(region <span class="sc">==</span> <span class="st">&quot;East&quot;</span>, <span class="fu">is.na</span>(store)) <span class="sc">|&gt;</span></span>
+<span id="cb55-29"><a href="#cb55-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, product, channel, revenue, share_of_store)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region store    product channel revenue share_of_store
+1   East  &lt;NA&gt; Headphones  Online    8000         1.0000
+2   East  &lt;NA&gt; Headphones    &lt;NA&gt;    8000         1.0000
+3   East  &lt;NA&gt;       &lt;NA&gt;    &lt;NA&gt;    8000         1.0000
+4   East  &lt;NA&gt;       &lt;NA&gt;    &lt;NA&gt;   41900         5.2375</code></pre>
+</div>
+</div>
+<p>The last row is East’s region subtotal, and its share is greater than one: it took the unnamed store’s revenue as its denominator. <a href="https://sayuks.github.io/marginplyr/vignettes/grouping_identity.html#three-kinds-of-apparent-missingness">Grouping identity</a> sets out the three kinds of apparent missingness this confuses, and why <code>share_of_parent()</code> cannot make the same mistake internally.</p>
+<h3 data-number="12.2" id="the-join-on-a-database"><span class="header-section-number">12.2</span> The join on a database</h3>
+<p><code>na_matches = &quot;na&quot;</code> is written explicitly because the default differs by backend. <code>dplyr::left_join()</code> matches <code>NA</code> to <code>NA</code>, so a local pipeline is right without the argument. dbplyr’s method does not. The same pipeline therefore drops the unnamed store’s share against a database, and nothing reports that it did. Both halves are below — the join as written, then the same join with the argument dropped:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(con, retail_sales, <span class="st">&quot;retail_sales&quot;</span>)</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>duckdb_store_totals <span class="ot">&lt;-</span> duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_absent =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_absent =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb57-9"><a href="#cb57-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">product_absent =</span> <span class="fu">grouping_bit</span>(product),</span>
+<span id="cb57-10"><a href="#cb57-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">channel_absent =</span> <span class="fu">grouping_bit</span>(channel),</span>
+<span id="cb57-11"><a href="#cb57-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel)</span>
+<span id="cb57-12"><a href="#cb57-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb57-13"><a href="#cb57-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb57-14"><a href="#cb57-14" aria-hidden="true" tabindex="-1"></a>    region_absent <span class="sc">==</span> <span class="dv">0</span>L,</span>
+<span id="cb57-15"><a href="#cb57-15" aria-hidden="true" tabindex="-1"></a>    store_absent <span class="sc">==</span> <span class="dv">0</span>L,</span>
+<span id="cb57-16"><a href="#cb57-16" aria-hidden="true" tabindex="-1"></a>    product_absent <span class="sc">==</span> <span class="dv">1</span>L,</span>
+<span id="cb57-17"><a href="#cb57-17" aria-hidden="true" tabindex="-1"></a>    channel_absent <span class="sc">==</span> <span class="dv">1</span>L</span>
+<span id="cb57-18"><a href="#cb57-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb57-19"><a href="#cb57-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, region_absent, store, store_absent, store_revenue)</span>
+<span id="cb57-20"><a href="#cb57-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-21"><a href="#cb57-21" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb57-22"><a href="#cb57-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb57-23"><a href="#cb57-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb57-24"><a href="#cb57-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_absent =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb57-25"><a href="#cb57-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_absent =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb57-26"><a href="#cb57-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel)</span>
+<span id="cb57-27"><a href="#cb57-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb57-28"><a href="#cb57-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb57-29"><a href="#cb57-29" aria-hidden="true" tabindex="-1"></a>    duckdb_store_totals,</span>
+<span id="cb57-30"><a href="#cb57-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;region_absent&quot;</span>, <span class="st">&quot;store&quot;</span>, <span class="st">&quot;store_absent&quot;</span>),</span>
+<span id="cb57-31"><a href="#cb57-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">na_matches =</span> <span class="st">&quot;na&quot;</span></span>
+<span id="cb57-32"><a href="#cb57-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb57-33"><a href="#cb57-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share_of_store =</span> revenue <span class="sc">/</span> store_revenue) <span class="sc">|&gt;</span></span>
+<span id="cb57-34"><a href="#cb57-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(store)) <span class="sc">|&gt;</span></span>
+<span id="cb57-35"><a href="#cb57-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, product, channel, revenue, share_of_store) <span class="sc">|&gt;</span></span>
+<span id="cb57-36"><a href="#cb57-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 6
+  region store product    channel revenue share_of_store
+  &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;      &lt;chr&gt;     &lt;dbl&gt;          &lt;dbl&gt;
+1 East   &lt;NA&gt;  Headphones Online     8000              1
+2 East   &lt;NA&gt;  Headphones Total      8000              1
+3 East   &lt;NA&gt;  Total      Total      8000              1</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_absent =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_absent =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product, channel)</span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>    duckdb_store_totals,</span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;region_absent&quot;</span>, <span class="st">&quot;store&quot;</span>, <span class="st">&quot;store_absent&quot;</span>)</span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share_of_store =</span> revenue <span class="sc">/</span> store_revenue) <span class="sc">|&gt;</span></span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(store)) <span class="sc">|&gt;</span></span>
+<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, product, channel, revenue, share_of_store) <span class="sc">|&gt;</span></span>
+<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 6
+  region store product    channel revenue share_of_store
+  &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;      &lt;chr&gt;     &lt;dbl&gt;          &lt;dbl&gt;
+1 East   &lt;NA&gt;  Headphones Online     8000             NA
+2 East   &lt;NA&gt;  Headphones Total      8000             NA
+3 East   &lt;NA&gt;  Total      Total      8000             NA</code></pre>
+</div>
+</div>
+<p>The unnamed store keeps its share in the first and loses it in the second, and the two calls differ by one argument. Neither DuckDB summary asks for <code>.sort</code>: as <a href="#the-same-join-against-a-lazy-table">The same join against a lazy table</a> shows, dbplyr drops a Margin order a join reads, so <code>arrange()</code> after the join, or collect first.</p>
+<h2 data-number="13" id="show-only-the-subtotals-only-the-detail-or-one-level"><span class="header-section-number">13</span> Show only the subtotals, only the detail, or one level</h2>
+<p>A report that shows only the region subtotals of a cube — every region, with the channels pooled — keeps the rows of that one grouping set; <a href="#keep-every-margin-only-the-detail-or-one-depth">Keep every margin, only the detail, or one depth</a> keeps several. Filter on Grouping identity rather than on a Margin label: a source value can equal the label, and the label can be changed or set to <code>NULL</code>. The obstacle is knowing which value to ask for — and guessing the bit order is easy to get backwards.</p>
+<p>Do not guess. <code>inspect_grouping()</code> prints the answer for every set in the plan before any data is summarized. Selecting the two columns read below prints them in full:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">inspect_grouping</span>(</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">.data =</span> retail_sales,</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">.grouping =</span> <span class="fu">cube</span>(region, channel)</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(grouping_bits, grouping_id)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  grouping_bits       grouping_id
+  &lt;chr&gt;                     &lt;int&gt;
+1 region=0, channel=0           0
+2 region=0, channel=1           1
+3 region=1, channel=0           2
+4 region=1, channel=1           3</code></pre>
+</div>
+</div>
+<p>Read <code>grouping_bits</code> beside <code>grouping_id</code>: the last dimension is the least significant bit, so <code>channel</code> alone being omitted is <code>1</code>, <code>region</code> alone is <code>2</code>, and both is <code>3</code>. Retain the identifier in the summary and filter on it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(region, channel),</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, channel),</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(absence <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region channel revenue absence
+1   East   Total   41900       1
+2   West   Total   45500       1</code></pre>
+</div>
+</div>
+<p><code>grouping_id()</code> can also be written with no columns at all, which the <a href="https://sayuks.github.io/marginplyr/man/grouping_bit.html"><code>grouping_bit()</code> reference</a> defines against the resolved plan. It is the same identifier here, and there is no second list of dimensions to keep in step with the specification:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(),</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, channel),</span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(absence <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region channel revenue absence
+1   East   Total   41900       1
+2   West   Total   45500       1</code></pre>
+</div>
+</div>
+<p>Two steps are required because <code>grouping_id()</code> and <code>grouping_bit()</code> are contextual summary helpers. They read the grouping set that produced a row, which only the summary knows, so calling one inside <code>filter()</code> is rejected:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, channel)</span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grouping_bit</span>(channel) <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `filter()`:
+ℹ In argument: `grouping_bit(channel) == 1L`.
+Caused by error in `grouping_bit()`:
+! `grouping_bit()` can only be used inside `summarize_with_margins()`.</code></pre>
+</div>
+</div>
+<p>For a single dimension, <code>grouping_bit()</code> avoids the bit arithmetic altogether: retain one flag column per dimension and filter on the flags. The <a href="https://sayuks.github.io/marginplyr/man/grouping_bit.html"><code>grouping_bit()</code> reference</a> compares all four identity values and states their duplicate-occurrence rules, and the <a href="https://sayuks.github.io/marginplyr/vignettes/grouping_identity.html">Grouping identity guide</a> works through what that comparison means in practice.</p>
+<h3 data-number="13.1" id="keep-every-margin-only-the-detail-or-one-depth"><span class="header-section-number">13.1</span> Keep every margin, only the detail, or one depth</h3>
+<p>The Grouping identifier is <code>0</code> on the detail rows and positive on every margin, so one comparison keeps either side. <code>grouping_id() &gt; 0</code> keeps every subtotal and the grand total:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(),</span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, channel),</span>
+<span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb69-8"><a href="#cb69-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(absence <span class="sc">&gt;</span> <span class="dv">0</span>L)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region channel revenue absence
+1   East   Total   41900       1
+2   West   Total   45500       1
+3  Total  Online   42100       2
+4  Total   Store   45300       2
+5  Total   Total   87400       3</code></pre>
+</div>
+</div>
+<p><code>filter(absence == 0L)</code> keeps the detail alone.</p>
+<p>A depth — every two-way subtotal of a three-way cube, say — is the sets that omit one dimension each. The sum of the Grouping bits counts the dimensions a row omits:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rb =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">pb =</span> <span class="fu">grouping_bit</span>(product),</span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">cb =</span> <span class="fu">grouping_bit</span>(channel),</span>
+<span id="cb71-7"><a href="#cb71-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, product, channel),</span>
+<span id="cb71-8"><a href="#cb71-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb71-9"><a href="#cb71-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb71-10"><a href="#cb71-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(rb <span class="sc">+</span> pb <span class="sc">+</span> cb <span class="sc">==</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb71-11"><a href="#cb71-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>rb, <span class="sc">-</span>pb, <span class="sc">-</span>cb)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   region    product channel revenue
+1    East Headphones   Total    8000
+2    East     Laptop   Total   22800
+3    East    Monitor   Total   11100
+4    East      Total  Online   24200
+5    East      Total   Store   17700
+6    West Headphones   Total    5900
+7    West     Laptop   Total   27600
+8    West    Monitor   Total   12000
+9    West      Total  Online   17900
+10   West      Total   Store   27600
+11  Total Headphones  Online   11200
+12  Total Headphones   Store    2700
+13  Total     Laptop  Online   22800
+14  Total     Laptop   Store   27600
+15  Total    Monitor  Online    8100
+16  Total    Monitor   Store   15000</code></pre>
+</div>
+</div>
+<p>The plan answers the same question without a bit column per dimension: in its <code>.format = &quot;list&quot;</code> form, <code>lengths(omitted)</code> counts each set’s omitted dimensions, and <code>.id</code> carries the set onto the result:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>two_way_sets <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inspect_grouping</span>(</span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, product, channel),</span>
+<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.format =</span> <span class="st">&quot;list&quot;</span></span>
+<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">lengths</span>(omitted) <span class="sc">==</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb73-7"><a href="#cb73-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(set_id)</span>
+<span id="cb73-8"><a href="#cb73-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb73-9"><a href="#cb73-9" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb73-10"><a href="#cb73-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb73-11"><a href="#cb73-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb73-12"><a href="#cb73-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">cube</span>(region, product, channel),</span>
+<span id="cb73-13"><a href="#cb73-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;set&quot;</span>,</span>
+<span id="cb73-14"><a href="#cb73-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb73-15"><a href="#cb73-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb73-16"><a href="#cb73-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(set <span class="sc">%in%</span> two_way_sets)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   region    product channel set revenue
+1    East Headphones   Total   2    8000
+2    East     Laptop   Total   2   22800
+3    East    Monitor   Total   2   11100
+4    East      Total  Online   3   24200
+5    East      Total   Store   3   17700
+6    West Headphones   Total   2    5900
+7    West     Laptop   Total   2   27600
+8    West    Monitor   Total   2   12000
+9    West      Total  Online   3   17900
+10   West      Total   Store   3   27600
+11  Total Headphones  Online   4   11200
+12  Total Headphones   Store   4    2700
+13  Total     Laptop  Online   4   22800
+14  Total     Laptop   Store   4   27600
+15  Total    Monitor  Online   4    8100
+16  Total    Monitor   Store   4   15000</code></pre>
+</div>
+</div>
+<h2 data-number="14" id="add-a-level-column-detail-subtotal-or-total"><span class="header-section-number">14</span> Add a level column: detail, subtotal or total</h2>
+<p>A report often needs a column saying what each row is — store detail, a region subtotal, or the all-regions total — so that a reader, a later <code>filter()</code> or a table’s styling can tell them apart. <code>.id</code> numbers the grouping-set occurrence behind each row, and <code>inspect_grouping()</code> returns one row per occurrence keyed by the same number. Joining them attaches whatever name you care to write.</p>
+<p>Build the name on the plan first. <code>inspect_grouping()</code> returns an ordinary tibble with no custom class, so ordinary dplyr applies, and cutting it down to two columns keeps the plan’s five description columns out of the report:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>sales_levels <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inspect_grouping</span>(</span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">level =</span> <span class="fu">case_when</span>(</span>
+<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a>      omitted <span class="sc">==</span> <span class="st">&quot;()&quot;</span> <span class="sc">~</span> <span class="st">&quot;Store detail&quot;</span>,</span>
+<span id="cb75-9"><a href="#cb75-9" aria-hidden="true" tabindex="-1"></a>      omitted <span class="sc">==</span> <span class="st">&quot;(store)&quot;</span> <span class="sc">~</span> <span class="st">&quot;Region subtotal&quot;</span>,</span>
+<span id="cb75-10"><a href="#cb75-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> <span class="st">&quot;All regions&quot;</span></span>
+<span id="cb75-11"><a href="#cb75-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb75-12"><a href="#cb75-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb75-13"><a href="#cb75-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(set_id, level)</span>
+<span id="cb75-14"><a href="#cb75-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-15"><a href="#cb75-15" aria-hidden="true" tabindex="-1"></a>sales_levels</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 2
+  set_id level          
+   &lt;int&gt; &lt;chr&gt;          
+1      1 Store detail   
+2      2 Region subtotal
+3      3 All regions    </code></pre>
+</div>
+</div>
+<p>Then join it onto the result:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;set&quot;</span>,</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sales_levels, <span class="at">by =</span> <span class="fu">c</span>(<span class="at">set =</span> <span class="st">&quot;set_id&quot;</span>))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region         store set revenue           level
+1  2025   East        Boston   1    8400    Store detail
+2  2025   East      New York   1    4500    Store detail
+3  2025   East          &lt;NA&gt;   1    3300    Store detail
+4  2025   East         Total   2   16200 Region subtotal
+5  2025   West San Francisco   1   10800    Store detail
+6  2025   West       Seattle   1    6900    Store detail
+7  2025   West         Total   2   17700 Region subtotal
+8  2025  Total         Total   3   33900     All regions
+9  2026   East        Boston   1   14400    Store detail
+10 2026   East      New York   1    6600    Store detail
+11 2026   East          &lt;NA&gt;   1    4700    Store detail
+12 2026   East         Total   2   25700 Region subtotal
+13 2026   West San Francisco   1   16800    Store detail
+14 2026   West       Seattle   1   11000    Store detail
+15 2026   West         Total   2   27800 Region subtotal
+16 2026  Total         Total   3   53500     All regions</code></pre>
+</div>
+</div>
+<h3 data-number="14.1" id="the-same-join-against-a-lazy-table"><span class="header-section-number">14.1</span> The same join against a lazy table</h3>
+<p><code>inspect_grouping()</code> is local even when <code>.data</code> is not: it reads captured column metadata and the Grouping plan, never the source rows. A lazy result and a local tibble have no common source, so dbplyr refuses the join outright, and its message names the two <code>copy</code> routes out of the refusal:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>postgres_sales <span class="ot">&lt;-</span> dbplyr<span class="sc">::</span><span class="fu">tbl_lazy</span>(</span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>  retail_sales,</span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">con =</span> dbplyr<span class="sc">::</span><span class="fu">simulate_postgres</span>()</span>
+<span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb79-6"><a href="#cb79-6" aria-hidden="true" tabindex="-1"></a>postgres_report <span class="ot">&lt;-</span> postgres_sales <span class="sc">|&gt;</span></span>
+<span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb79-9"><a href="#cb79-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb79-10"><a href="#cb79-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb79-11"><a href="#cb79-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;set&quot;</span>,</span>
+<span id="cb79-12"><a href="#cb79-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb79-13"><a href="#cb79-13" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>postgres_report <span class="sc">|&gt;</span></span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sales_levels, <span class="at">by =</span> <span class="fu">c</span>(<span class="at">set =</span> <span class="st">&quot;set_id&quot;</span>))</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `left_join()`:
+! `x` and `y` must share the same source.
+ℹ Use `copy = &quot;temp-table&quot;` to copy `y` to a temporary table.
+ℹ USe `copy = &quot;inline&quot;` to convert `y` to inline SQL.</code></pre>
+</div>
+</div>
+<p><code>copy = &quot;inline&quot;</code> compiles the plan into the query as a <code>VALUES</code> list, which suits a table holding one row per grouping set and needs no permission to write one:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>postgres_report <span class="sc">|&gt;</span></span>
+<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sales_levels, <span class="at">by =</span> <span class="fu">c</span>(<span class="at">set =</span> <span class="st">&quot;set_id&quot;</span>), <span class="at">copy =</span> <span class="st">&quot;inline&quot;</span>)</span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: ORDER BY is ignored in subqueries without LIMIT
+ℹ Do you need to move arrange() later in the pipeline or use window_order() instead?</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT &quot;LHS&quot;.*, &quot;level&quot;
+FROM (
+  SELECT
+    &quot;year&quot;,
+    CASE WHEN (&quot;..marginplyr_grouping_1&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_1&quot; = 1) THEN (CAST(&quot;region&quot; AS TEXT)) END AS &quot;region&quot;,
+    CASE WHEN (&quot;..marginplyr_grouping_2&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_2&quot; = 1) THEN (CAST(&quot;store&quot; AS TEXT)) END AS &quot;store&quot;,
+    &quot;set&quot;,
+    &quot;revenue&quot;
+  FROM (
+    SELECT
+      &quot;year&quot;,
+      &quot;region&quot;,
+      &quot;store&quot;,
+      SUM(&quot;revenue&quot;) AS &quot;revenue&quot;,
+      CASE WHEN GROUPING(&quot;region&quot;) = 0 AND GROUPING(&quot;store&quot;) = 0 THEN 1 WHEN GROUPING(&quot;region&quot;) = 0 AND GROUPING(&quot;store&quot;) = 1 THEN 2 WHEN GROUPING(&quot;region&quot;) = 1 AND GROUPING(&quot;store&quot;) = 1 THEN 3 END AS &quot;set&quot;,
+      GROUPING(&quot;region&quot;) AS &quot;..marginplyr_grouping_1&quot;,
+      GROUPING(&quot;store&quot;) AS &quot;..marginplyr_grouping_2&quot;
+    FROM &quot;df&quot;
+    GROUP BY GROUPING SETS ((&quot;year&quot;, &quot;region&quot;, &quot;store&quot;), (&quot;year&quot;, &quot;region&quot;), (&quot;year&quot;))
+  ) AS &quot;q01&quot;
+) AS &quot;LHS&quot;
+LEFT JOIN (
+  SELECT CAST(&quot;set_id&quot; AS INTEGER) AS &quot;set_id&quot;, CAST(&quot;level&quot; AS TEXT) AS &quot;level&quot;
+  FROM (    VALUES (1, &#39;Store detail&#39;), (2, &#39;Region subtotal&#39;), (3, &#39;All regions&#39;)) AS drvd(&quot;set_id&quot;, &quot;level&quot;)
+) AS &quot;RHS&quot;
+  ON (&quot;LHS&quot;.&quot;set&quot; = &quot;RHS&quot;.&quot;set_id&quot;)</code></pre>
+</div>
+</div>
+<p>Two conditions come with that route.</p>
+<p><strong>The Margin order does not survive the join.</strong> As <a href="#put-each-subtotal-with-the-rows-it-summarizes">Put each subtotal with the rows it summarizes</a> put it, a Margin order is a property of the object the verb returned, not of anything derived from it. Here dbplyr removes it: the joined query reads the sorted summary as a subquery, and dbplyr leaves out an <code>ORDER BY</code> in a subquery that has no <code>LIMIT</code> — the warning printed under the inline join above is dbplyr saying so. Run against a live database, the rows come back in whatever order the database produces:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(con, retail_sales, <span class="st">&quot;retail_sales&quot;</span>)</span>
+<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a>duckdb_report <span class="ot">&lt;-</span> duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb85-5"><a href="#cb85-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb85-6"><a href="#cb85-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb85-7"><a href="#cb85-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb85-8"><a href="#cb85-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb85-9"><a href="#cb85-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;set&quot;</span>,</span>
+<span id="cb85-10"><a href="#cb85-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb85-11"><a href="#cb85-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb85-12"><a href="#cb85-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb85-13"><a href="#cb85-13" aria-hidden="true" tabindex="-1"></a>duckdb_report <span class="sc">|&gt;</span></span>
+<span id="cb85-14"><a href="#cb85-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sales_levels, <span class="at">by =</span> <span class="fu">c</span>(<span class="at">set =</span> <span class="st">&quot;set_id&quot;</span>), <span class="at">copy =</span> <span class="st">&quot;inline&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb85-15"><a href="#cb85-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: ORDER BY is ignored in subqueries without LIMIT
+ℹ Do you need to move arrange() later in the pipeline or use window_order() instead?</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 16 × 6
+    year region store           set revenue level          
+   &lt;int&gt; &lt;chr&gt;  &lt;chr&gt;         &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;          
+ 1  2025 West   Seattle           1    6900 Store detail   
+ 2  2026 East   &lt;NA&gt;              1    4700 Store detail   
+ 3  2025 West   San Francisco     1   10800 Store detail   
+ 4  2025 East   Boston            1    8400 Store detail   
+ 5  2026 East   New York          1    6600 Store detail   
+ 6  2025 East   &lt;NA&gt;              1    3300 Store detail   
+ 7  2026 West   Seattle           1   11000 Store detail   
+ 8  2025 East   New York          1    4500 Store detail   
+ 9  2026 East   Boston            1   14400 Store detail   
+10  2026 West   San Francisco     1   16800 Store detail   
+11  2025 West   Total             2   17700 Region subtotal
+12  2025 East   Total             2   16200 Region subtotal
+13  2026 East   Total             2   25700 Region subtotal
+14  2026 West   Total             2   27800 Region subtotal
+15  2025 Total  Total             3   33900 All regions    
+16  2026 Total  Total             3   53500 All regions    </code></pre>
+</div>
+</div>
+<p>The subtotals are scattered and the years interleave. The signal is dbplyr’s warning, <em>ORDER BY is ignored in subqueries without LIMIT</em>: it names nothing in marginplyr, but it is raised whenever the query is rendered, so <code>show_query()</code> and <code>collect()</code> both give it. <code>.sort</code> is an argument of the Margin verb, so it cannot be applied again afterwards. Leave it off a lazy summary you are about to join, and order with <code>arrange()</code> after the join, or collect first as below.</p>
+<p><strong>The plan has to be in the default <code>.format = &quot;text&quot;</code>.</strong> The list columns of <code>.format = &quot;list&quot;</code> have no SQL type, and the failure surfaces while dbplyr renders the query, without naming <code>.format</code>. The same <code>ORDER BY</code> warning comes first, because <code>postgres_report</code> is sorted:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>list_levels <span class="ot">&lt;-</span> <span class="fu">inspect_grouping</span>(</span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">.data =</span> postgres_sales,</span>
+<span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">.by =</span> year,</span>
+<span id="cb88-4"><a href="#cb88-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb88-5"><a href="#cb88-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">.format =</span> <span class="st">&quot;list&quot;</span></span>
+<span id="cb88-6"><a href="#cb88-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a>postgres_report <span class="sc">|&gt;</span></span>
+<span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(list_levels, <span class="at">by =</span> <span class="fu">c</span>(<span class="at">set =</span> <span class="st">&quot;set_id&quot;</span>), <span class="at">copy =</span> <span class="st">&quot;inline&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb89-3"><a href="#cb89-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_query</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: ORDER BY is ignored in subqueries without LIMIT
+ℹ Do you need to move arrange() later in the pipeline or use window_order() instead?</code></pre>
+</div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `purrr::map()`:
+ℹ In index: 1.
+Caused by error in `purrr::map2_chr()`:
+ℹ In index: 2.
+ℹ With name: fixed.
+Caused by error in `UseMethod()`:
+! no applicable method for &#39;sql_cast_dispatch&#39; applied to an object of class &quot;list&quot;</code></pre>
+</div>
+</div>
+<p>Prefer <code>collect()</code> before the join whenever the result is a report you are about to read. It is the same shape as the local join at the top of this recipe: the plan is one row per grouping set and a finished summary is already small, so nothing is gained by making the database perform the join — and collecting first keeps the Margin order, allows <code>.format = &quot;list&quot;</code>, and needs no <code>copy</code> argument at all:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb92"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a>duckdb_report <span class="sc">|&gt;</span></span>
+<span id="cb92-2"><a href="#cb92-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">|&gt;</span></span>
+<span id="cb92-3"><a href="#cb92-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sales_levels, <span class="at">by =</span> <span class="fu">c</span>(<span class="at">set =</span> <span class="st">&quot;set_id&quot;</span>))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 16 × 6
+    year region store           set revenue level          
+   &lt;int&gt; &lt;chr&gt;  &lt;chr&gt;         &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;          
+ 1  2025 East   Boston            1    8400 Store detail   
+ 2  2025 East   New York          1    4500 Store detail   
+ 3  2025 East   &lt;NA&gt;              1    3300 Store detail   
+ 4  2025 East   Total             2   16200 Region subtotal
+ 5  2025 West   San Francisco     1   10800 Store detail   
+ 6  2025 West   Seattle           1    6900 Store detail   
+ 7  2025 West   Total             2   17700 Region subtotal
+ 8  2025 Total  Total             3   33900 All regions    
+ 9  2026 East   Boston            1   14400 Store detail   
+10  2026 East   New York          1    6600 Store detail   
+11  2026 East   &lt;NA&gt;              1    4700 Store detail   
+12  2026 East   Total             2   25700 Region subtotal
+13  2026 West   San Francisco     1   16800 Store detail   
+14  2026 West   Seattle           1   11000 Store detail   
+15  2026 West   Total             2   27800 Region subtotal
+16  2026 Total  Total             3   53500 All regions    </code></pre>
+</div>
+</div>
+<p>Same query, same plan, same join — and every subtotal is back under the rows it summarizes.</p>
+<p><a href="https://sayuks.github.io/marginplyr/vignettes/database_backends.html">Database and lazy backends</a> covers query shape and execution for lazy inputs generally.</p>
+<h2 data-number="15" id="style-the-total-rows-in-a-printed-table"><span class="header-section-number">15</span> Style the total rows in a printed table</h2>
+<p>A table package styles rows by a column it can test, and a Grouping bit is that column: <code>1</code> on every row where aggregation removed its dimension, whatever the label reads. Retain it, use it to style the rows — here by setting them in bold in <code>knitr::kable()</code>’s Markdown — and drop it before printing:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sb =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb94-5"><a href="#cb94-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb94-6"><a href="#cb94-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb94-7"><a href="#cb94-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb94-8"><a href="#cb94-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb94-9"><a href="#cb94-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
+<span id="cb94-10"><a href="#cb94-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(region, store, revenue),</span>
+<span id="cb94-11"><a href="#cb94-11" aria-hidden="true" tabindex="-1"></a>      <span class="cf">function</span>(x) <span class="fu">ifelse</span>(sb <span class="sc">==</span> <span class="dv">1</span>L, <span class="fu">paste0</span>(<span class="st">&quot;**&quot;</span>, x, <span class="st">&quot;**&quot;</span>), x)</span>
+<span id="cb94-12"><a href="#cb94-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb94-13"><a href="#cb94-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb94-14"><a href="#cb94-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>sb) <span class="sc">|&gt;</span></span>
+<span id="cb94-15"><a href="#cb94-15" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">region</th>
+<th style="text-align: left;">store</th>
+<th style="text-align: left;">revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">East</td>
+<td style="text-align: left;">Boston</td>
+<td style="text-align: left;">22800</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">East</td>
+<td style="text-align: left;">New York</td>
+<td style="text-align: left;">11100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">East</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">8000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>East</strong></td>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>41900</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">West</td>
+<td style="text-align: left;">San Francisco</td>
+<td style="text-align: left;">27600</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">West</td>
+<td style="text-align: left;">Seattle</td>
+<td style="text-align: left;">17900</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>West</strong></td>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>45500</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>87400</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><code>sb</code> is <code>1</code> on the region subtotals and on the grand total, since the store is omitted from both. A package with its own row styling takes the same column in place of the <code>mutate()</code>; <a href="#add-a-level-column-detail-subtotal-or-total">Add a level column: detail, subtotal or total</a> names the levels when one style per level is wanted.</p>
+<h2 data-number="16" id="report-a-mean-a-median-or-a-distinct-count"><span class="header-section-number">16</span> Report a mean, a median or a distinct count</h2>
+<p>Measures that cannot be added up — an average sale, a median, a count of distinct values — are written as ordinary summary expressions:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb95"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb95-1"><a href="#cb95-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb95-2"><a href="#cb95-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb95-3"><a href="#cb95-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">avg_sale =</span> <span class="fu">mean</span>(revenue),</span>
+<span id="cb95-4"><a href="#cb95-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">median_units =</span> <span class="fu">median</span>(units),</span>
+<span id="cb95-5"><a href="#cb95-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">channels =</span> <span class="fu">n_distinct</span>(channel),</span>
+<span id="cb95-6"><a href="#cb95-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb95-7"><a href="#cb95-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb95-8"><a href="#cb95-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store avg_sale median_units channels
+1   East        Boston 5700.000          4.5        2
+2   East      New York 2775.000          9.0        2
+3   East          &lt;NA&gt; 2000.000         20.0        1
+4   East         Total 3491.667          9.0        2
+5   West San Francisco 6900.000          5.5        2
+6   West       Seattle 2237.500         12.0        2
+7   West         Total 3791.667         10.0        2
+8  Total         Total 3641.667          9.5        2</code></pre>
+</div>
+</div>
+<p>Each level is computed from the source rows, not from the rows below it: West’s average sale is taken over its twelve sales rather than its two stores’ averages, and East’s two channels are counted once rather than summed across its three stores.</p>
+<h2 data-number="17" id="report-a-weighted-mean"><span class="header-section-number">17</span> Report a weighted mean</h2>
+<p><code>weighted.mean()</code> works on a data frame, but not on every backend: dbplyr passes it to the database as written, which DuckDB rejects with a binder error, and marginplyr refuses it on an Arrow input when Arrow’s engine cannot evaluate it. Written as two sums the same measure runs on a data frame, DuckDB, Arrow and dtplyr alike. Here the average price per unit sold, against the plain mean of the prices:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="#cb97-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb97-2"><a href="#cb97-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">price =</span> revenue <span class="sc">/</span> units) <span class="sc">|&gt;</span></span>
+<span id="cb97-3"><a href="#cb97-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb97-4"><a href="#cb97-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_price =</span> <span class="fu">mean</span>(price),</span>
+<span id="cb97-5"><a href="#cb97-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">avg_price =</span> <span class="fu">sum</span>(price <span class="sc">*</span> units) <span class="sc">/</span> <span class="fu">sum</span>(units),</span>
+<span id="cb97-6"><a href="#cb97-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region),</span>
+<span id="cb97-7"><a href="#cb97-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb97-8"><a href="#cb97-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region mean_price avg_price
+1   East   533.3333  308.0882
+2   West   533.3333  372.9508
+3  Total   533.3333  338.7597</code></pre>
+</div>
+</div>
+<p><a href="https://sayuks.github.io/marginplyr/vignettes/database_backends.html#other-lazy-backends">Other lazy backends</a> in Database and lazy backends shows the Arrow refusal.</p>
+<h2 data-number="18" id="fix-a-nested-aggregate-error-on-a-database"><span class="header-section-number">18</span> Fix a nested-aggregate error on a database</h2>
+<p>An ordinary mean, median or distinct count needs none of what follows; see <a href="#report-a-mean-a-median-or-a-distinct-count">Report a mean, a median or a distinct count</a>. A calculation that compares each row with an aggregate of its own group — here, the share of revenue coming from rows above their own set’s mean — works on a local data frame and fails on a database with a nested-aggregate error. On a local data frame dplyr hands the summary expression the whole group, so it works directly:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb99"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb99-2"><a href="#cb99-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb99-3"><a href="#cb99-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">above_mean_share =</span></span>
+<span id="cb99-4"><a href="#cb99-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(revenue[revenue <span class="sc">&gt;</span> <span class="fu">mean</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)], <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span></span>
+<span id="cb99-5"><a href="#cb99-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb99-6"><a href="#cb99-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb99-7"><a href="#cb99-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb99-8"><a href="#cb99-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb99-9"><a href="#cb99-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   year region         store above_mean_share
+1  2025   East        Boston        0.5714286
+2  2025   East      New York        0.5333333
+3  2025   East          &lt;NA&gt;        0.5454545
+4  2025   East         Total        0.5185185
+5  2025   West San Francisco        0.5555556
+6  2025   West       Seattle        0.6521739
+7  2025   West         Total        0.6101695
+8  2025  Total         Total        0.5663717
+9  2026   East        Boston        0.5833333
+10 2026   East      New York        0.5454545
+11 2026   East          &lt;NA&gt;        0.5319149
+12 2026   East         Total        0.5603113
+13 2026   West San Francisco        0.5714286
+14 2026   West       Seattle        0.6818182
+15 2026   West         Total        0.6043165
+16 2026  Total         Total        0.5831776</code></pre>
+</div>
+</div>
+<p>Against a database the same expression has to compile to SQL aggregates, and this one does not: the comparison needs an average that is itself an aggregate over the same group, which no dialect allows inside another aggregate. The error comes from the database, with its own wording:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb101"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb101-2"><a href="#cb101-2" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(con, retail_sales, <span class="st">&quot;retail_sales&quot;</span>)</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb102"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb102-2"><a href="#cb102-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb102-3"><a href="#cb102-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">above_mean_share =</span></span>
+<span id="cb102-4"><a href="#cb102-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(revenue[revenue <span class="sc">&gt;</span> <span class="fu">mean</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)], <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span></span>
+<span id="cb102-5"><a href="#cb102-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb102-6"><a href="#cb102-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb102-7"><a href="#cb102-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb102-8"><a href="#cb102-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb102-9"><a href="#cb102-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `collect()`:
+! Failed to collect lazy table.
+Caused by error in `DBI::dbSendQuery()`:
+! Binder Error: aggregate function calls cannot be nested
+
+LINE 11:     SUM(CASE WHEN (revenue &gt; AVG(revenue)) THEN (revenue) END) / SUM(revenue) AS above_m...
+                                      ^^^^^^^^^^^^
+ℹ Context: rapi_prepare
+ℹ Error type: BINDER</code></pre>
+</div>
+</div>
+<p><code>expand_with_margins()</code> is the way through. It emits one copy of each source row for every grouping set, which turns the one summary pass into ordinary rows you can take as many passes over as the calculation needs — a window function for the group’s mean, then an aggregate over the comparison. It stays lazy throughout:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb104"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a>duckdb_sales <span class="sc">|&gt;</span></span>
+<span id="cb104-2"><a href="#cb104-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_with_margins</span>(</span>
+<span id="cb104-3"><a href="#cb104-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb104-4"><a href="#cb104-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb104-5"><a href="#cb104-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;set&quot;</span></span>
+<span id="cb104-6"><a href="#cb104-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb104-7"><a href="#cb104-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year, region, store, set) <span class="sc">|&gt;</span></span>
+<span id="cb104-8"><a href="#cb104-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">set_mean =</span> <span class="fu">mean</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb104-9"><a href="#cb104-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb104-10"><a href="#cb104-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">above_mean_share =</span></span>
+<span id="cb104-11"><a href="#cb104-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(<span class="fu">ifelse</span>(revenue <span class="sc">&gt;</span> set_mean, revenue, <span class="dv">0</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span></span>
+<span id="cb104-12"><a href="#cb104-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb104-13"><a href="#cb104-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb104-14"><a href="#cb104-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb104-15"><a href="#cb104-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 16 × 5
+    year region store           set above_mean_share
+   &lt;int&gt; &lt;chr&gt;  &lt;chr&gt;         &lt;int&gt;            &lt;dbl&gt;
+ 1  2026 Total  Total             3            0.583
+ 2  2026 West   San Francisco     1            0.571
+ 3  2026 East   &lt;NA&gt;              1            0.532
+ 4  2025 East   Total             2            0.519
+ 5  2025 West   San Francisco     1            0.556
+ 6  2025 West   Seattle           1            0.652
+ 7  2026 East   Total             2            0.560
+ 8  2025 East   New York          1            0.533
+ 9  2026 East   Boston            1            0.583
+10  2025 Total  Total             3            0.566
+11  2025 East   Boston            1            0.571
+12  2026 West   Seattle           1            0.682
+13  2026 East   New York          1            0.545
+14  2026 West   Total             2            0.604
+15  2025 East   &lt;NA&gt;              1            0.545
+16  2025 West   Total             2            0.610</code></pre>
+</div>
+</div>
+<p><code>set</code> is in the <code>group_by()</code> because the dimensions alone do not identify a grouping set. Under <code>.margin_label = NULL</code>, a store that is missing in the source and the region’s store margin both show <code>NA</code>, and without <code>set</code> their copies would merge into one group.</p>
+<p>Every value matches the local calculation above. The two tables are not laid out alike — this one carries the <code>set</code> column and is in no Margin order, because the pipeline ends in an ordinary <code>summarize()</code> rather than in a Margin verb — so compare them by key rather than row by row. <code>expand_with_margins()</code> takes <code>.sort</code> itself, which orders the expansion rather than what follows it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb106"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb106-3"><a href="#cb106-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_with_margins</span>(</span>
+<span id="cb106-4"><a href="#cb106-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb106-5"><a href="#cb106-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;set&quot;</span>,</span>
+<span id="cb106-6"><a href="#cb106-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb106-7"><a href="#cb106-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb106-8"><a href="#cb106-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(set, region, store, units)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   set region         store units
+1    1   East        Boston     5
+2    1   East      New York    10
+3    1   East          &lt;NA&gt;    22
+4    2   East         Total     5
+5    2   East         Total    10
+6    2   East         Total    22
+7    1   West San Francisco     6
+8    1   West       Seattle    11
+9    1   West       Seattle    16
+10   2   West         Total     6
+11   2   West         Total    11
+12   2   West         Total    16
+13   3  Total         Total     5
+14   3  Total         Total    10
+15   3  Total         Total    22
+16   3  Total         Total     6
+17   3  Total         Total    11
+18   3  Total         Total    16</code></pre>
+</div>
+</div>
+<p>Each region’s detail copies now sit above its margin copies, and the all-regions copies come last. Without <code>.sort</code> the expansion promises no row order.</p>
+<p>The cost is in the row count: expansion produces one copy of the input per grouping set, so a plan with many sets multiplies the rows every later step processes. On some backends each copy also reads the input again; the guide below says which. Reach for this when the aggregation pass genuinely cannot express the calculation, not to avoid writing a summary.</p>
+<p><a href="https://sayuks.github.io/marginplyr/vignettes/database_backends.html">Database and lazy backends</a> shows the SQL <code>expand_with_margins()</code> generates, which is the portable <code>UNION ALL</code> form on every backend.</p>
+<h2 data-number="19" id="call-a-margin-verb-from-your-own-function"><span class="header-section-number">19</span> Call a Margin verb from your own function</h2>
+<p>A function such as <code>report(data, ...)</code> hands its caller’s grouping columns, a measure and a fixed key to a Margin verb the way it would hand them to <code>dplyr::summarize()</code>. Every route below produces exactly what the direct call produces:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb108"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a>direct <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb108-2"><a href="#cb108-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb108-3"><a href="#cb108-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb108-4"><a href="#cb108-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> year,</span>
+<span id="cb108-5"><a href="#cb108-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb108-6"><a href="#cb108-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb108-7"><a href="#cb108-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+</div>
+<p>Column names held as strings go through <code>all_of()</code> wherever the verb selects columns, inside a Grouping specification or in <code>.by</code>, and through <code>.data[[ ]]</code> inside a summary expression:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb109"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a>report_by_name <span class="ot">&lt;-</span> <span class="cf">function</span>(data, dims, by, measure) {</span>
+<span id="cb109-2"><a href="#cb109-2" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb109-3"><a href="#cb109-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb109-4"><a href="#cb109-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">revenue =</span> <span class="fu">sum</span>(.data[[measure]]),</span>
+<span id="cb109-5"><a href="#cb109-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">.by =</span> <span class="fu">all_of</span>(by),</span>
+<span id="cb109-6"><a href="#cb109-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">.grouping =</span> <span class="fu">rollup</span>(<span class="fu">all_of</span>(dims)),</span>
+<span id="cb109-7"><a href="#cb109-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb109-8"><a href="#cb109-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb109-9"><a href="#cb109-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb109-10"><a href="#cb109-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb109-11"><a href="#cb109-11" aria-hidden="true" tabindex="-1"></a><span class="fu">report_by_name</span>(retail_sales, <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;store&quot;</span>), <span class="st">&quot;year&quot;</span>, <span class="st">&quot;revenue&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb109-12"><a href="#cb109-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(direct)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p>A bare vector, <code>rollup(dims)</code>, selects the same columns but draws a deprecation warning from tidyselect for an external vector; <code>all_of()</code> is the spelling that does not.</p>
+<p>Dots forwarded into a specification constructor take what the caller wrote, bare names or strings:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb111"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a>report_by_dots <span class="ot">&lt;-</span> <span class="cf">function</span>(data, ...) {</span>
+<span id="cb111-2"><a href="#cb111-2" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb111-3"><a href="#cb111-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb111-4"><a href="#cb111-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">revenue =</span> <span class="fu">sum</span>(.data<span class="sc">$</span>revenue),</span>
+<span id="cb111-5"><a href="#cb111-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">.by =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb111-6"><a href="#cb111-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">.grouping =</span> <span class="fu">rollup</span>(...),</span>
+<span id="cb111-7"><a href="#cb111-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb111-8"><a href="#cb111-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb111-9"><a href="#cb111-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb111-10"><a href="#cb111-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb111-11"><a href="#cb111-11" aria-hidden="true" tabindex="-1"></a><span class="fu">report_by_dots</span>(retail_sales, region, store) <span class="sc">|&gt;</span></span>
+<span id="cb111-12"><a href="#cb111-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(direct)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb113"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="fu">report_by_dots</span>(retail_sales, <span class="st">&quot;region&quot;</span>, <span class="st">&quot;store&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb113-2"><a href="#cb113-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(direct)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p>Embracing an argument with <code>{ }</code> forwards one bare column or name anywhere the verb takes one: a specification, <code>.by</code>, a summary expression, and the contextual helpers. Here the summary is named after the caller’s measure, so <code>share_of_parent()</code> receives the same embraced name, and <code>grouping_bit()</code> flags the rows that total the inner level:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb115"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a>report_embraced <span class="ot">&lt;-</span> <span class="cf">function</span>(data, outer, inner, by, measure) {</span>
+<span id="cb115-2"><a href="#cb115-2" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb115-3"><a href="#cb115-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb115-4"><a href="#cb115-4" aria-hidden="true" tabindex="-1"></a>      {{ measure }} <span class="sc">:</span><span class="er">=</span> <span class="fu">sum</span>({{ measure }}),</span>
+<span id="cb115-5"><a href="#cb115-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">share =</span> <span class="fu">share_of_parent</span>({{ measure }}),</span>
+<span id="cb115-6"><a href="#cb115-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">inner_total =</span> <span class="fu">grouping_bit</span>({{ inner }}),</span>
+<span id="cb115-7"><a href="#cb115-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.by =</span> {{ by }},</span>
+<span id="cb115-8"><a href="#cb115-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">.grouping =</span> <span class="fu">rollup</span>({{ outer }}, {{ inner }}),</span>
+<span id="cb115-9"><a href="#cb115-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb115-10"><a href="#cb115-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb115-11"><a href="#cb115-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb115-12"><a href="#cb115-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb115-13"><a href="#cb115-13" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb115-14"><a href="#cb115-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb115-15"><a href="#cb115-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">report_embraced</span>(region, store, year, revenue)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  year region         store revenue     share inner_total
+1 2026   East        Boston   14400 0.5603113           0
+2 2026   East      New York    6600 0.2568093           0
+3 2026   East          &lt;NA&gt;    4700 0.1828794           0
+4 2026   East         Total   25700 0.4803738           1
+5 2026   West San Francisco   16800 0.6043165           0
+6 2026   West       Seattle   11000 0.3956835           0
+7 2026   West         Total   27800 0.5196262           1
+8 2026  Total         Total   53500 1.0000000           1</code></pre>
+</div>
+</div>
+<p>A whole Grouping specification is a value, so a caller can build one and pass it as an argument, which <code>.grouping</code> takes as it stands:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb117"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb117-1"><a href="#cb117-1" aria-hidden="true" tabindex="-1"></a>report_by_spec <span class="ot">&lt;-</span> <span class="cf">function</span>(data, spec) {</span>
+<span id="cb117-2"><a href="#cb117-2" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb117-3"><a href="#cb117-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb117-4"><a href="#cb117-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">revenue =</span> <span class="fu">sum</span>(.data<span class="sc">$</span>revenue),</span>
+<span id="cb117-5"><a href="#cb117-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">.by =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb117-6"><a href="#cb117-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">.grouping =</span> spec,</span>
+<span id="cb117-7"><a href="#cb117-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb117-8"><a href="#cb117-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb117-9"><a href="#cb117-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb117-10"><a href="#cb117-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb117-11"><a href="#cb117-11" aria-hidden="true" tabindex="-1"></a>store_hierarchy <span class="ot">&lt;-</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb117-12"><a href="#cb117-12" aria-hidden="true" tabindex="-1"></a><span class="fu">report_by_spec</span>(retail_sales, store_hierarchy) <span class="sc">|&gt;</span></span>
+<span id="cb117-13"><a href="#cb117-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(direct)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p><code>grouping_bit()</code>, <code>grouping_id()</code>, <code>share_of_parent()</code> and <code>share_of_total()</code> read a bare name rather than a <code>.data[[ ]]</code> subscript; a name held as a string reaches them as <code>!!rlang::sym(name)</code>. <em>Forwarding a column from your own function</em> in <a href="https://sayuks.github.io/marginplyr/man/grouping_bit.html#forwarding-a-column-from-your-own-function"><code>grouping_bit()</code></a> and <em>Forwarding a name from your own function</em> in <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html#forwarding-a-name-from-your-own-function"><code>share_of_parent()</code></a> say how a forwarded name is resolved.</p>
+
+
+
+
+
+</body></html>

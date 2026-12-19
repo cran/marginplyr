@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-25">
+
+<title>Complete absent keys before margins</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Complete absent keys before margins</h1>
+
+<p class="date">2026-11-25</p>
+</header>
+
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#complete-local-facts-with-tidyrcomplete" id="toc-complete-local-facts-with-tidyrcomplete"><span class="header-section-number">1</span> Complete local facts with <code>tidyr::complete()</code></a></li>
+  <li><a href="#keep-unused-factor-levels" id="toc-keep-unused-factor-levels"><span class="header-section-number">2</span> Keep unused factor levels</a></li>
+  <li><a href="#show-every-key-without-counting-synthetic-facts" id="toc-show-every-key-without-counting-synthetic-facts"><span class="header-section-number">3</span> Show every key without counting synthetic facts</a></li>
+  <li><a href="#why-completion-is-a-separate-operation" id="toc-why-completion-is-a-separate-operation"><span class="header-section-number">4</span> Why completion is a separate operation</a></li>
+  <li><a href="#union-an-explicit-scaffold-with-observed-keys" id="toc-union-an-explicit-scaffold-with-observed-keys"><span class="header-section-number">5</span> Union an explicit scaffold with observed keys</a></li>
+  <li><a href="#complete-keys-on-a-database-connection" id="toc-complete-keys-on-a-database-connection"><span class="header-section-number">6</span> Complete keys on a database connection</a></li>
+  <li><a href="#move-local-keys-only-when-you-ask-to" id="toc-move-local-keys-only-when-you-ask-to"><span class="header-section-number">7</span> Move local keys only when you ask to</a></li>
+  </ul>
+</nav>
+<p>marginplyr creates the grouping sets requested by a Grouping specification; it does not create unobserved values within those sets. A key absent from the input is absent from every level of the result, and what to do about it depends on which of three results you want:</p>
+<ul>
+<li><strong>Synthetic facts count.</strong> Complete the input before the Margin operation, so the inserted rows participate in detail, subtotal, and grand-total summaries.</li>
+<li><strong>A row for every key, but no synthetic fact in any number.</strong> Complete the input, restrict each aggregate to observed facts with a marker column, and replace the empty result after the summary.</li>
+<li><strong>Only relabel rows the summary already has.</strong> Change them with <code>mutate()</code> after the summary; nothing needs completing.</li>
+</ul>
+<p>If grouping sets are new to you, read <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html">Get started</a> first. It introduces the Grouping specifications, Margin labels, and Margin operations this guide assumes.</p>
+<p>Install marginplyr from GitHub:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;pak&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pkg_install</span>(<span class="st">&quot;sayuks/marginplyr&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Used for completion and for the database sections of this guide.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;tidyr&quot;</span>, <span class="st">&quot;DBI&quot;</span>, <span class="st">&quot;RSQLite&quot;</span>))</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(marginplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+</div>
+<p>The chunks that need these packages evaluate only when they are installed at the versions marginplyr asks for. Where a package is missing or too old the code is still shown, but its output is absent.</p>
+<h2 data-number="1" id="complete-local-facts-with-tidyrcomplete"><span class="header-section-number">1</span> Complete local facts with <code>tidyr::complete()</code></h2>
+<p>The first case: synthetic facts count. This small fact table does not contain every product for every observed region-store relationship:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>facts <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">fact_id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">store =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">product =</span> <span class="fu">c</span>(<span class="st">&quot;Laptop&quot;</span>, <span class="st">&quot;Monitor&quot;</span>, <span class="st">&quot;Laptop&quot;</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">units =</span> <span class="fu">c</span>(<span class="dv">2</span>L, <span class="dv">3</span>L, <span class="dv">4</span>L),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue =</span> <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">300</span>, <span class="dv">400</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>product_domain <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Laptop&quot;</span>, <span class="st">&quot;Monitor&quot;</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>facts</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 6
+  fact_id region store product units revenue
+    &lt;int&gt; &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;   &lt;int&gt;   &lt;dbl&gt;
+1       1 East   A     Laptop      2     200
+2       2 East   B     Monitor     3     300
+3       3 West   C     Laptop      4     400</code></pre>
+</div>
+</div>
+<p><code>tidyr::nesting(region, store)</code> preserves only observed region-store relationships while crossing each relationship with the product domain:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>completed_facts <span class="ot">&lt;-</span> facts <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">is_fact =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">complete</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    tidyr<span class="sc">::</span><span class="fu">nesting</span>(region, store),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">product =</span> product_domain,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="fu">list</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">is_fact =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">units =</span> <span class="dv">0</span>L,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">revenue =</span> <span class="dv">0</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>completed_facts</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 7
+  region store product fact_id units revenue is_fact
+  &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;     &lt;int&gt; &lt;int&gt;   &lt;dbl&gt; &lt;lgl&gt;  
+1 East   A     Laptop        1     2     200 TRUE   
+2 East   A     Monitor      NA     0       0 FALSE  
+3 East   B     Laptop       NA     0       0 FALSE  
+4 East   B     Monitor       2     3     300 TRUE   
+5 West   C     Laptop        3     4     400 TRUE   
+6 West   C     Monitor      NA     0       0 FALSE  </code></pre>
+</div>
+</div>
+<p>The inserted zeros now participate in every level of the rollup:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>completed_facts <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">rows =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">observed_facts =</span> <span class="fu">sum</span>(is_fact),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_per_key =</span> <span class="fu">mean</span>(revenue),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_per_fact =</span> <span class="fu">mean</span>(revenue[is_fact]),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 7
+   region store product  rows observed_facts mean_per_key mean_per_fact
+   &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;   &lt;int&gt;          &lt;int&gt;        &lt;dbl&gt;         &lt;dbl&gt;
+ 1 East   A     Laptop      1              1          200           200
+ 2 East   A     Monitor     1              0            0           NaN
+ 3 East   A     Total       2              1          100           200
+ 4 East   B     Laptop      1              0            0           NaN
+ 5 East   B     Monitor     1              1          300           300
+ 6 East   B     Total       2              1          150           300
+ 7 East   Total Total       4              2          125           250
+ 8 West   C     Laptop      1              1          400           400
+ 9 West   C     Monitor     1              0            0           NaN
+10 West   C     Total       2              1          200           400
+11 West   Total Total       2              1          200           400
+12 Total  Total Total       6              3          150           300</code></pre>
+</div>
+</div>
+<p><code>rows</code> counts completed keys, while <code>observed_facts</code> counts only source facts. The retained <code>fact_id</code> and <code>is_fact</code> marker make that distinction explicit. The two means show that filling synthetic facts before a summary is a substantive modeling choice: <code>mean_per_key</code> averages the inserted zeros in, and <code>mean_per_fact</code> leaves them out.</p>
+<h2 data-number="2" id="keep-unused-factor-levels"><span class="header-section-number">2</span> Keep unused factor levels</h2>
+<p>A factor level that no row uses is an absent key too. Grouping by it with <code>group_by(.drop = FALSE)</code> does not carry it into a Margin operation: the input is rejected, because empty groups cannot be preserved on every backend.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sales <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>, <span class="st">&quot;North&quot;</span>)),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">product =</span> <span class="st">&quot;Laptop&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">200</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>sales <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(region, <span class="at">.drop =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(product)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize_with_margins()`:
+! Grouped input created with `.drop = FALSE` is not supported.
+ℹ marginplyr cannot preserve empty groups.
+ℹ Call `dplyr::ungroup()` to discard empty groups.
+ℹ To retain empty keys, complete the input before the Margin operation.</code></pre>
+</div>
+</div>
+<p>This is the first case again. <code>tidyr::complete()</code> expands a factor column to every level, used or not, so complete the input and name the fixed key with <code>.by</code> instead:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sales <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">complete</span>(region, product, <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">revenue =</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> region,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(product),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  region product revenue
+  &lt;fct&gt;  &lt;chr&gt;     &lt;dbl&gt;
+1 East   Laptop      100
+2 East   Total       100
+3 West   Laptop      200
+4 West   Total       200
+5 North  Laptop        0
+6 North  Total         0</code></pre>
+</div>
+</div>
+<p>North now has a zero-revenue detail row and a zero subtotal.</p>
+<h2 data-number="3" id="show-every-key-without-counting-synthetic-facts"><span class="header-section-number">3</span> Show every key without counting synthetic facts</h2>
+<p>The second case — a row for every key, but no synthetic fact in any number — still takes its rows from the completed input, because a summary has no row for a key it never saw. What keeps the synthetic facts out is the summary expression: <code>mean(revenue[is_fact])</code> averages only the observed facts, so a completed key with none averages an empty selection and reports <code>NaN</code>. Replace that afterwards, as <code>coalesce()</code> replaces any missing value:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>observed_summary <span class="ot">&lt;-</span> completed_facts <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_revenue =</span> <span class="fu">mean</span>(revenue[is_fact]),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>observed_summary <span class="sc">|&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">display_mean =</span> dplyr<span class="sc">::</span><span class="fu">coalesce</span>(mean_revenue, <span class="dv">0</span>))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 5
+   region store product mean_revenue display_mean
+   &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;          &lt;dbl&gt;        &lt;dbl&gt;
+ 1 East   A     Laptop           200          200
+ 2 East   A     Monitor          NaN            0
+ 3 East   B     Laptop           NaN            0
+ 4 East   B     Monitor          300          300
+ 5 West   C     Laptop           400          400
+ 6 West   C     Monitor          NaN            0
+ 7 East   A     Total            200          200
+ 8 East   B     Total            300          300
+ 9 West   C     Total            400          400
+10 East   Total Total            250          250
+11 West   Total Total            400          400
+12 Total  Total Total            300          300</code></pre>
+</div>
+</div>
+<p>Three detail rows change; every subtotal and the grand total keep the value they were summarized to, because that <code>mutate()</code> adds no fact rows and alters no existing aggregate. The third case, relabeling, is a <code>mutate()</code> of the same kind: it changes rows the summary already has and adds none.</p>
+<p>Completing the finished Margin result to add rows does not work. <code>tidyr::complete()</code> takes each Margin label for one more value of its column, so it crosses the labels with real values and invents rows that no grouping set produced, each filled with a made-up zero:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>margin_result <span class="ot">&lt;-</span> facts <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_revenue =</span> <span class="fu">mean</span>(revenue),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>completed_result <span class="ot">&lt;-</span> margin_result <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">complete</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    tidyr<span class="sc">::</span><span class="fu">nesting</span>(region, store),</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">product =</span> product_domain,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">mean_revenue =</span> <span class="dv">0</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">summary_rows =</span> <span class="fu">nrow</span>(margin_result), <span class="at">completed_rows =</span> <span class="fu">nrow</span>(completed_result))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  summary_rows completed_rows 
+             9             18 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>completed_result <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(store <span class="sc">==</span> <span class="st">&quot;Total&quot;</span>, product <span class="sc">!=</span> <span class="st">&quot;Total&quot;</span>)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 4
+  region store product mean_revenue
+  &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;          &lt;dbl&gt;
+1 East   Total Laptop             0
+2 East   Total Monitor            0
+3 Total  Total Laptop             0
+4 Total  Total Monitor            0
+5 West   Total Laptop             0
+6 West   Total Monitor            0</code></pre>
+</div>
+</div>
+<p>There is no store called <code>Total</code>, and East has no Laptop subtotal across its stores: the rollup never asked for one. Complete the input, not the result.</p>
+<h2 data-number="4" id="why-completion-is-a-separate-operation"><span class="header-section-number">4</span> Why completion is a separate operation</h2>
+<p>marginplyr has no <code>.complete</code>, <code>.fill</code>, or <code>.empty</code> argument and no <code>complete_with_margins()</code>. Completing the input and replacing displayed values answer different questions — the first adds facts that every grouping set summarizes, the second changes how a finished summary is shown — and only the caller knows which one is meant. Nor can the first be done afterwards from the summary: sums can be rebuilt from child sums, but a mean needs weights, distinct counts overlap, and medians do not combine.</p>
+<p>A Grouping specification declares which grouping sets exist, not the value domain of each dimension. <code>share_of_parent()</code> and <code>share_of_total()</code> hold the same line: <em>Value rules</em> in the <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html#value-rules"><code>share_of_parent()</code> reference</a> states that neither ever completes keys, so a denominator with no row behind it gives <code>NA_real_</code> rather than a number.</p>
+<h2 data-number="5" id="union-an-explicit-scaffold-with-observed-keys"><span class="header-section-number">5</span> Union an explicit scaffold with observed keys</h2>
+<p>Sometimes, in the first case, the requested domain is an explicit relation rather than a regular cross product. Union it with observed keys before joining so facts outside the scaffold are not accidentally discarded:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>requested_keys <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>region, <span class="sc">~</span>store, <span class="sc">~</span>product,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;East&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Laptop&quot;</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;East&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Monitor&quot;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;West&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;Laptop&quot;</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;West&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;Monitor&quot;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>all_keys <span class="ot">&lt;-</span> requested_keys <span class="sc">|&gt;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">union</span>(<span class="fu">distinct</span>(facts, region, store, product))</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>scaffolded_facts <span class="ot">&lt;-</span> all_keys <span class="sc">|&gt;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(facts, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;store&quot;</span>, <span class="st">&quot;product&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">is_fact =</span> <span class="sc">!</span><span class="fu">is.na</span>(fact_id),</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">units =</span> dplyr<span class="sc">::</span><span class="fu">coalesce</span>(units, <span class="dv">0</span>L),</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> dplyr<span class="sc">::</span><span class="fu">coalesce</span>(revenue, <span class="dv">0</span>)</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>scaffolded_facts</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 7
+  region store product fact_id units revenue is_fact
+  &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;     &lt;int&gt; &lt;int&gt;   &lt;dbl&gt; &lt;lgl&gt;  
+1 East   A     Laptop        1     2     200 TRUE   
+2 East   A     Monitor      NA     0       0 FALSE  
+3 West   C     Laptop        3     4     400 TRUE   
+4 West   C     Monitor      NA     0       0 FALSE  
+5 East   B     Monitor       2     3     300 TRUE   </code></pre>
+</div>
+</div>
+<p>The <code>left_join()</code> makes one synthetic fact for every scaffold key without an observed fact. Keep a fact identifier or marker whenever counts, means, or other summaries must distinguish those rows.</p>
+<h2 data-number="6" id="complete-keys-on-a-database-connection"><span class="header-section-number">6</span> Complete keys on a database connection</h2>
+<p>Use ordinary lazy relations on the same connection:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>facts_db <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  con,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  facts,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;facts&quot;</span>,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<p>When the domain is the table’s own observed values, <code>tidyr::complete()</code> works lazily, as it does locally. Every product here occurs somewhere in the facts, so completing against observed values gives the keys the first section did:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>facts_db <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">is_fact =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">complete</span>(</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    tidyr<span class="sc">::</span><span class="fu">nesting</span>(region, store),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    product,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">is_fact =</span> <span class="cn">FALSE</span>, <span class="at">units =</span> <span class="dv">0</span>L, <span class="at">revenue =</span> <span class="dv">0</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">observed_facts =</span> <span class="fu">sum</span>(is_fact, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product),</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 5
+   region store product observed_facts revenue
+   &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;            &lt;int&gt;   &lt;dbl&gt;
+ 1 East   A     Laptop               1     200
+ 2 East   A     Monitor              0       0
+ 3 East   A     Total                1     200
+ 4 East   B     Laptop               0       0
+ 5 East   B     Monitor              1     300
+ 6 East   B     Total                1     300
+ 7 East   Total Total                2     500
+ 8 West   C     Laptop               1     400
+ 9 West   C     Monitor              0       0
+10 West   C     Total                1     400
+11 West   Total Total                1     400
+12 Total  Total Total                3     900</code></pre>
+</div>
+</div>
+<p>A value the table does not contain cannot come from <code>complete()</code>: dbplyr’s <code>complete()</code> accepts only expressions over the table’s own columns, so the literal <code>product = product_domain</code> used above fails with <em>Every expression must use at least one data column</em>. Take such a domain from a dimension table instead, and union it with the observed keys:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>dimension_db <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  con,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  requested_keys,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;store_product_dimension&quot;</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>observed_keys_db <span class="ot">&lt;-</span> facts_db <span class="sc">|&gt;</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(region, store, product)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>all_keys_db <span class="ot">&lt;-</span> dimension_db <span class="sc">|&gt;</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, store, product) <span class="sc">|&gt;</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">union</span>(observed_keys_db)</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>completed_db <span class="ot">&lt;-</span> all_keys_db <span class="sc">|&gt;</span></span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>    facts_db,</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;store&quot;</span>, <span class="st">&quot;product&quot;</span>)</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">is_fact =</span> <span class="sc">!</span><span class="fu">is.na</span>(fact_id),</span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">units =</span> dplyr<span class="sc">::</span><span class="fu">coalesce</span>(units, <span class="dv">0</span>L),</span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> dplyr<span class="sc">::</span><span class="fu">coalesce</span>(revenue, <span class="dv">0</span>)</span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a>completed_db <span class="sc">|&gt;</span></span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">observed_facts =</span> <span class="fu">sum</span>(is_fact, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store, product),</span>
+<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 11 × 5
+   region store product observed_facts revenue
+   &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;            &lt;int&gt;   &lt;dbl&gt;
+ 1 East   A     Laptop               1     200
+ 2 East   A     Monitor              0       0
+ 3 East   A     Total                1     200
+ 4 East   B     Monitor              1     300
+ 5 East   B     Total                1     300
+ 6 East   Total Total                2     500
+ 7 West   C     Laptop               1     400
+ 8 West   C     Monitor              0       0
+ 9 West   C     Total                1     400
+10 West   Total Total                1     400
+11 Total  Total Total                3     900</code></pre>
+</div>
+</div>
+<p>The union, join, completion expressions, and Margin summary stay lazy until <code>collect()</code> runs them as one query. The result is the rollup of the facts completed against the scaffold in the previous section, computed by the database: two synthetic Monitor rows with no observed fact, and subtotals that count them.</p>
+<h2 data-number="7" id="move-local-keys-only-when-you-ask-to"><span class="header-section-number">7</span> Move local keys only when you ask to</h2>
+<p>The dimension table above stands for one that already exists on the connection. A key table that exists only in R has to be moved there first, and the caller chooses how.</p>
+<p>For a small local key table, <code>dbplyr::copy_inline()</code> embeds the rows in the lazy SQL as a <code>VALUES</code> subquery. It creates no table, so it needs no permission to write one, but the query text grows with the number of keys. <code>copy_to()</code> instead creates a temporary table that exists on the connection until it closes. Either result can take the place of <code>dimension_db</code> in the union above:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>inline_keys <span class="ot">&lt;-</span> dbplyr<span class="sc">::</span><span class="fu">copy_inline</span>(con, requested_keys)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>reusable_keys <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  con,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  requested_keys,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;requested_keys&quot;</span>,</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span></code></pre></div>
+</div>
+<p>Use explicit <code>dplyr::copy_to()</code> for a larger or reusable local key relation. It performs data movement at the line where the caller requested it.</p>
+<p>marginplyr never copies, collects, uploads, downloads, or otherwise moves completion data implicitly. Connection choice, data movement, and execution remain ordinary dplyr and dbplyr operations owned by the caller.</p>
+<p>Execution, not completion, is where each backend starts to impose rules of its own. <a href="https://sayuks.github.io/marginplyr/vignettes/database_backends.html">Database and lazy backends</a> takes the lazy pipeline from here through query shape, <code>collect()</code>, and what each backend is verified to do.</p>
+
+
+
+
+
+</body></html>

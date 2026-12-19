@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-25">
+
+<title>Database and lazy backends</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Database and lazy backends</h1>
+
+<p class="date">2026-11-25</p>
+</header>
+
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#installation" id="toc-installation"><span class="header-section-number">1</span> Installation</a></li>
+  <li><a href="#backend-support-matrix" id="toc-backend-support-matrix"><span class="header-section-number">2</span> Backend support matrix</a>
+  <ul>
+  <li><a href="#converted-dimension-text" id="toc-converted-dimension-text"><span class="header-section-number">2.1</span> Converted dimension text</a></li>
+  </ul></li>
+  <li><a href="#one-report-two-execution-locations" id="toc-one-report-two-execution-locations"><span class="header-section-number">3</span> One report, two execution locations</a></li>
+  <li><a href="#native-grouping-sets" id="toc-native-grouping-sets"><span class="header-section-number">4</span> Native grouping sets</a></li>
+  <li><a href="#execute-in-duckdb" id="toc-execute-in-duckdb"><span class="header-section-number">5</span> Execute in DuckDB</a></li>
+  <li><a href="#check_margin_label-on-lazy-inputs" id="toc-check_margin_label-on-lazy-inputs"><span class="header-section-number">6</span> <code>.check_margin_label</code> on lazy inputs</a></li>
+  <li><a href="#portable-fallback-sql" id="toc-portable-fallback-sql"><span class="header-section-number">7</span> Portable fallback SQL</a></li>
+  <li><a href="#grouping-specifications-from-user-input" id="toc-grouping-specifications-from-user-input"><span class="header-section-number">8</span> Grouping specifications from user input</a></li>
+  <li><a href="#record-the-sql-marginplyr-prepares" id="toc-record-the-sql-marginplyr-prepares"><span class="header-section-number">9</span> Record the SQL marginplyr prepares</a></li>
+  <li><a href="#parent-shares-use-a-staged-lazy-query" id="toc-parent-shares-use-a-staged-lazy-query"><span class="header-section-number">10</span> Parent shares use a staged lazy query</a></li>
+  <li><a href="#completion-stays-in-the-lazy-input-pipeline" id="toc-completion-stays-in-the-lazy-input-pipeline"><span class="header-section-number">11</span> Completion stays in the lazy input pipeline</a></li>
+  <li><a href="#other-lazy-backends" id="toc-other-lazy-backends"><span class="header-section-number">12</span> Other lazy backends</a>
+  <ul>
+  <li><a href="#which-arrow-inputs-are-supported" id="toc-which-arrow-inputs-are-supported"><span class="header-section-number">12.1</span> Which Arrow inputs are supported</a></li>
+  </ul></li>
+  <li><a href="#practical-rules-for-remote-analysis" id="toc-practical-rules-for-remote-analysis"><span class="header-section-number">13</span> Practical rules for remote analysis</a></li>
+  </ul>
+</nav>
+<p><code>marginplyr</code> applies one Grouping plan — the ordered list of grouping sets that the Grouping specification written in <code>.grouping</code>, such as <code>rollup(region, store)</code>, expands to — to local data frames and supported lazy tables. With a database table, the plan remains lazy: <code>show_query()</code> renders the SQL, while <code>collect()</code> executes it and brings the result into R.</p>
+<p>If grouping sets are new to you, read <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html">Get started</a> first. This guide focuses on query shape, execution, and backend support.</p>
+<h2 data-number="1" id="installation"><span class="header-section-number">1</span> Installation</h2>
+<p>Install marginplyr from GitHub:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;pak&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pkg_install</span>(<span class="st">&quot;sayuks/marginplyr&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Used for the optional backend sections of this guide.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;DBI&quot;</span>, <span class="st">&quot;duckdb&quot;</span>, <span class="st">&quot;RSQLite&quot;</span>, <span class="st">&quot;dtplyr&quot;</span>, <span class="st">&quot;arrow&quot;</span>))</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(marginplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+</div>
+<p>Nothing beyond marginplyr’s own dependencies is required. The DuckDB, SQLite, dtplyr, and Arrow sections below need optional packages, so their chunks evaluate only when those packages are installed at the versions marginplyr asks for. Where a package is missing or too old the code is still shown, but its output is absent.</p>
+<h2 data-number="2" id="backend-support-matrix"><span class="header-section-number">2</span> Backend support matrix</h2>
+<p>One row per backend family; the sections below give each cell’s detail.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Backend</th>
+<th>Summary</th>
+<th>Expansion</th>
+<th>Shares</th>
+<th>Nesting</th>
+<th><code>where()</code> in <code>.by</code> or <code>.grouping</code></th>
+<th>Factor dimension</th>
+<th>Sent while a call is built</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DuckDB</td>
+<td>Native <code>GROUPING SETS</code>, except the calls listed under <em>Portable fallback SQL</em></td>
+<td><code>UNION ALL</code> over one materialized read of the input</td>
+<td>Computed</td>
+<td>Refused</td>
+<td>Accepted</td>
+<td>Kept as an <code>ENUM</code>; an ordered factor returns unordered</td>
+<td>A catalog query and a zero-row read; the share question once per R session</td>
+</tr>
+<tr class="even">
+<td>PostgreSQL</td>
+<td>Native <code>GROUPING SETS</code>, except the calls listed under <em>Portable fallback SQL</em></td>
+<td><code>UNION ALL</code> over one read of the input</td>
+<td>Computed</td>
+<td>Refused</td>
+<td>Refused</td>
+<td>Text</td>
+<td>The share question once per R session</td>
+</tr>
+<tr class="odd">
+<td>SQLite</td>
+<td>Portable <code>UNION ALL</code></td>
+<td><code>UNION ALL</code>; a live connection reads the input once into a materialized common table expression</td>
+<td>Refused unless <code>.check_share_source = FALSE</code></td>
+<td>Refused</td>
+<td>Refused</td>
+<td>Text</td>
+<td>The share question once per R session</td>
+</tr>
+<tr class="even">
+<td>Other SQL dialects</td>
+<td>Portable <code>UNION ALL</code></td>
+<td><code>UNION ALL</code>, one read of the input per grouping set</td>
+<td>Computed where the dialect refuses an ineligible source; otherwise refused unless <code>.check_share_source = FALSE</code></td>
+<td>Refused</td>
+<td>Refused</td>
+<td>Text</td>
+<td>The share question once per R session on a live connection; nothing on a simulated one</td>
+</tr>
+<tr class="odd">
+<td>Arrow</td>
+<td>Lazy, one read of the input per grouping set</td>
+<td>Lazy, over one in-memory copy of the input</td>
+<td>Refused</td>
+<td>Refused</td>
+<td>Accepted</td>
+<td>Character under a non-missing label; kept under <code>NULL</code> or <code>NA_character_</code></td>
+<td>Nothing</td>
+</tr>
+<tr class="even">
+<td>dtplyr</td>
+<td>Lazy</td>
+<td>Lazy</td>
+<td>Computed; the source is checked at <code>collect()</code></td>
+<td><code>nest_with_margins()</code> lazy; <code>nest_by_with_margins()</code> collects</td>
+<td>Accepted</td>
+<td>Kept</td>
+<td>A zero-row evaluation of the input</td>
+</tr>
+</tbody>
+</table>
+<p><em>Shares</em> is <code>share_of_parent()</code> and <code>share_of_total()</code>. The share question is sent only for a call that requests a share; <em>Parent shares use a staged lazy query</em> below says what it asks. <em>Text</em> means the database stored the factor as text before marginplyr read it, so the dimension returns as character. Every backend also reads the input when <code>.check_margin_label = TRUE</code> asks for the observed label check. A converted dimension’s text is the backend’s own; see <em>Converted dimension text</em> below.</p>
+<p>Support is not one status. SQL simulation is useful evidence about rendering, but it is not the same as running a query on a live server, so treat a simulator-only backend as SQL-generation support, and report server-specific behavior with a minimal query and the backend version. Which claim rests on which is stated in one place: <em>Database backend coverage</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#database-backend-coverage"><code>margin_verbs</code> reference</a>.</p>
+<h3 data-number="2.1" id="converted-dimension-text"><span class="header-section-number">2.1</span> Converted dimension text</h3>
+<p>With a character <code>.margin_label</code>, the default, a Margin dimension — a column <code>.grouping</code> selects, which a grouping set can omit to form a margin — that is not a factor becomes character so that it can hold the label. On a lazy input that text is the backend’s own cast, so it is not always the text a local result holds:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Local and dtplyr</th>
+<th>DuckDB</th>
+<th>SQLite</th>
+<th>Arrow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>double <code>10</code></td>
+<td><code>&quot;10&quot;</code></td>
+<td><code>&quot;10.0&quot;</code></td>
+<td><code>&quot;10.0&quot;</code></td>
+<td><code>&quot;10&quot;</code></td>
+</tr>
+<tr class="even">
+<td>logical <code>TRUE</code></td>
+<td><code>&quot;TRUE&quot;</code></td>
+<td><code>&quot;true&quot;</code></td>
+<td><code>&quot;1&quot;</code></td>
+<td><code>&quot;true&quot;</code></td>
+</tr>
+<tr class="odd">
+<td>Date <code>2024-01-01</code></td>
+<td><code>&quot;2024-01-01&quot;</code></td>
+<td><code>&quot;2024-01-01&quot;</code></td>
+<td><code>&quot;19723.0&quot;</code></td>
+<td><code>&quot;2024-01-01&quot;</code></td>
+</tr>
+<tr class="even">
+<td>integer <code>10</code></td>
+<td><code>&quot;10&quot;</code></td>
+<td><code>&quot;10&quot;</code></td>
+<td><code>&quot;10&quot;</code></td>
+<td><code>&quot;10&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<p>So <code>filter(year == &quot;2024&quot;)</code> over a double <code>year</code> matches nothing on DuckDB, and a join on such a key between a local result and a database one matches nothing either. When the text matters, give the column the type or text you want with <code>mutate()</code> before the Margin verb; for a whole-number double, <code>as.integer()</code> is enough, since an integer’s text is the same everywhere. To keep every dimension’s type instead, set <code>.margin_label = NULL</code> or <code>NA_character_</code>, which marks margin rows with a missing value and converts nothing on any backend.</p>
+<h2 data-number="3" id="one-report-two-execution-locations"><span class="header-section-number">3</span> One report, two execution locations</h2>
+<p>The local report uses store detail, region subtotals, and a company total:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>january_sales <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>local_result <span class="ot">&lt;-</span> january_sales <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">level =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(region, store)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>local_result</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store revenue level
+1   East        Boston    6000     0
+2   East      New York    3000     0
+3   East         Total   11200     1
+4   East          &lt;NA&gt;    2200     0
+5  Total         Total   23300     3
+6   West San Francisco    7200     0
+7   West       Seattle    4900     0
+8   West         Total   12100     1</code></pre>
+</div>
+</div>
+<p>The Grouping specification does not change when the input becomes a lazy table. Both calls write <code>na.rm = TRUE</code> so that their results match: locally a missing measure makes every subtotal and total that includes it <code>NA</code>, while a SQL aggregate always drops missing values, and dbplyr warns when <code>na.rm = TRUE</code> is absent:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>postgres_sales <span class="ot">&lt;-</span> dbplyr<span class="sc">::</span><span class="fu">tbl_lazy</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  january_sales,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">con =</span> dbplyr<span class="sc">::</span><span class="fu">simulate_postgres</span>()</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>postgres_query <span class="ot">&lt;-</span> postgres_sales <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">level =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(region, store)</span></code></pre></div>
+</div>
+<p><code>postgres_query</code> is still lazy. <code>show_query()</code> inspects the query without collecting the result:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">show_query</span>(postgres_query)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT
+  CASE WHEN (&quot;..marginplyr_grouping_1&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_1&quot; = 1) THEN (CAST(&quot;region&quot; AS TEXT)) END AS &quot;region&quot;,
+  CASE WHEN (&quot;..marginplyr_grouping_2&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_2&quot; = 1) THEN (CAST(&quot;store&quot; AS TEXT)) END AS &quot;store&quot;,
+  &quot;revenue&quot;,
+  &quot;level&quot;
+FROM (
+  SELECT
+    &quot;region&quot;,
+    &quot;store&quot;,
+    SUM(&quot;revenue&quot;) AS &quot;revenue&quot;,
+    (GROUPING(&quot;region&quot;) * 2.0 + GROUPING(&quot;store&quot;)) AS &quot;level&quot;,
+    GROUPING(&quot;region&quot;) AS &quot;..marginplyr_grouping_1&quot;,
+    GROUPING(&quot;store&quot;) AS &quot;..marginplyr_grouping_2&quot;
+  FROM &quot;df&quot;
+  GROUP BY GROUPING SETS ((&quot;region&quot;, &quot;store&quot;), (&quot;region&quot;), ())
+) AS &quot;q01&quot;
+ORDER BY &quot;region&quot;, &quot;store&quot;</code></pre>
+</div>
+</div>
+<p>Use <code>show_query()</code> during interactive analysis. Use <code>dbplyr::sql_render()</code> when code needs the rendered SQL value for logging, testing, or another programmatic purpose.</p>
+<p>Building a Margin query never reads your table’s rows. Rows are read when you execute the query, with <code>collect()</code>, <code>compute()</code>, or a printed preview, and when you ask marginplyr, with <code>.check_margin_label = TRUE</code>, to look for an observed label: a source value equal to the Margin label. Building the query may still send internal queries that read no source values; <em>When marginplyr queries your data</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#when-marginplyr-queries-your-data"><code>margin_verbs</code> reference</a> enumerates them, and <em>Record the SQL marginplyr prepares</em> below shows how to see them. The one exception is <code>nest_by_with_margins()</code> on dtplyr, described under <em>Other lazy backends</em>.</p>
+<h2 data-number="4" id="native-grouping-sets"><span class="header-section-number">4</span> Native grouping sets</h2>
+<p>Summaries on DuckDB and PostgreSQL use marginplyr’s native path; <em>Portable fallback SQL</em> below states what uses the other one. The generated query contains one <code>GROUP BY GROUPING SETS</code> operation. The requested rollup:</p>
+<pre class="text"><code>(region, store)
+(region)
+()</code></pre>
+<p>becomes the equivalent SQL grouping-set list. In SQL, <code>GROUPING(x)</code> returns <code>1</code> when <code>x</code> was removed from the grouping set that produced a row and <code>0</code> when it remained part of the group. marginplyr adds one such flag per dimension and keeps it out of the result, so the outer query labels only the dimensions aggregation removed. A source <code>NULL</code> therefore stays different from a generated subtotal even though SQL would otherwise display both as missing.</p>
+<p>More complex Grouping specifications use the same translation. The two rollups below are combined by Cartesian product, matching comma-separated SQL <code>GROUP BY</code> items:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dbplyr<span class="sc">::</span><span class="fu">tbl_lazy</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  retail_sales,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">con =</span> dbplyr<span class="sc">::</span><span class="fu">simulate_postgres</span>()</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">grouping_spec</span>(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">rollup</span>(year, month),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">rollup</span>(region, store)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_query</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT
+  CASE WHEN (&quot;..marginplyr_grouping_1&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_1&quot; = 1) THEN (CAST(&quot;year&quot; AS TEXT)) END AS &quot;year&quot;,
+  CASE WHEN (&quot;..marginplyr_grouping_2&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_2&quot; = 1) THEN (CAST(&quot;month&quot; AS TEXT)) END AS &quot;month&quot;,
+  CASE WHEN (&quot;..marginplyr_grouping_3&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_3&quot; = 1) THEN (CAST(&quot;region&quot; AS TEXT)) END AS &quot;region&quot;,
+  CASE WHEN (&quot;..marginplyr_grouping_4&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_4&quot; = 1) THEN (CAST(&quot;store&quot; AS TEXT)) END AS &quot;store&quot;,
+  &quot;revenue&quot;
+FROM (
+  SELECT
+    &quot;year&quot;,
+    &quot;month&quot;,
+    &quot;region&quot;,
+    &quot;store&quot;,
+    SUM(&quot;revenue&quot;) AS &quot;revenue&quot;,
+    GROUPING(&quot;year&quot;) AS &quot;..marginplyr_grouping_1&quot;,
+    GROUPING(&quot;month&quot;) AS &quot;..marginplyr_grouping_2&quot;,
+    GROUPING(&quot;region&quot;) AS &quot;..marginplyr_grouping_3&quot;,
+    GROUPING(&quot;store&quot;) AS &quot;..marginplyr_grouping_4&quot;
+  FROM &quot;df&quot;
+  GROUP BY GROUPING SETS ((&quot;year&quot;, &quot;month&quot;, &quot;region&quot;, &quot;store&quot;), (&quot;year&quot;, &quot;month&quot;, &quot;region&quot;), (&quot;year&quot;, &quot;month&quot;), (&quot;year&quot;, &quot;region&quot;, &quot;store&quot;), (&quot;year&quot;, &quot;region&quot;), (&quot;year&quot;), (&quot;region&quot;, &quot;store&quot;), (&quot;region&quot;), ())
+) AS &quot;q01&quot;</code></pre>
+</div>
+</div>
+<p><code>grouping_sets(rollup(...), rollup(...))</code> has different semantics: it forms the union of two independent hierarchies. See <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html#union-versus-cartesian-product">Get started</a> for the complete comparison.</p>
+<h2 data-number="5" id="execute-in-duckdb"><span class="header-section-number">5</span> Execute in DuckDB</h2>
+<p>The simulator above verifies SQL rendering without a server. DuckDB lets the same workflow execute against a live in-memory database:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># `shared_home = FALSE` keeps DuckDB&#39;s extension cache and stored secrets in</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the session&#39;s temporary directory rather than in `~/.duckdb`.</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>sales_db <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  con,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  retail_sales,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;retail_sales&quot;</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>duckdb_query <span class="ot">&lt;-</span> sales_db <span class="sc">|&gt;</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">level =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(region, store)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="fu">show_query</span>(duckdb_query)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT
+  CASE WHEN (&quot;..marginplyr_grouping_1&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_1&quot; = 1) THEN (TRY_CAST(region AS TEXT)) END AS region,
+  CASE WHEN (&quot;..marginplyr_grouping_2&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_2&quot; = 1) THEN (TRY_CAST(store AS TEXT)) END AS store,
+  revenue,
+  &quot;level&quot;
+FROM (
+  SELECT
+    region,
+    store,
+    SUM(revenue) AS revenue,
+    (GROUPING(region) * 2.0 + GROUPING(store)) AS &quot;level&quot;,
+    GROUPING(region) AS &quot;..marginplyr_grouping_1&quot;,
+    GROUPING(store) AS &quot;..marginplyr_grouping_2&quot;
+  FROM retail_sales
+  WHERE (&quot;year&quot; = 2026) AND (&quot;month&quot; = &#39;Jan&#39;)
+  GROUP BY GROUPING SETS ((region, store), (region), ())
+) AS q01
+ORDER BY region, store</code></pre>
+</div>
+</div>
+<p>At this point <code>duckdb_query</code> is still lazy. <code>collect()</code> asks DuckDB to execute the grouping sets and transfers only the summarized result:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>duckdb_result <span class="ot">&lt;-</span> <span class="fu">collect</span>(duckdb_query)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>duckdb_result</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 4
+  region store         revenue level
+  &lt;chr&gt;  &lt;chr&gt;           &lt;dbl&gt; &lt;dbl&gt;
+1 East   Boston           6000     0
+2 East   New York         3000     0
+3 East   Total           11200     1
+4 East   &lt;NA&gt;             2200     0
+5 Total  Total           23300     3
+6 West   San Francisco    7200     0
+7 West   Seattle          4900     0
+8 West   Total           12100     1</code></pre>
+</div>
+</div>
+<p>The <code>arrange()</code> above orders by the labels, so <code>&quot;Total&quot;</code> falls wherever that string does among a dimension’s values. <code>.sort</code> orders by the structure of the Grouping plan instead, so each subtotal lands with the rows it summarizes. It is an argument of the verb rather than a step after it; <em>Margin order</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#margin-order"><code>margin_verbs</code> reference</a> states the key it builds and what a later verb can do to it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>sales_db <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.sort =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 3
+  region store         revenue
+  &lt;chr&gt;  &lt;chr&gt;           &lt;dbl&gt;
+1 East   Boston           6000
+2 East   New York         3000
+3 East   &lt;NA&gt;             2200
+4 East   Total           11200
+5 West   San Francisco    7200
+6 West   Seattle          4900
+7 West   Total           12100
+8 Total  Total           23300</code></pre>
+</div>
+</div>
+<p>The order survives a later verb only when dbplyr folds that verb into the same query. On DuckDB it is kept through <code>filter()</code>, <code>head()</code>, <code>rename()</code>, <code>distinct()</code>, and a <code>select()</code> that keeps every grouping column. It is dropped by <code>mutate()</code>, <code>transmute()</code>, a <code>select()</code> that drops a grouping column, a join, <code>count()</code>, and <code>summarise()</code>, each of which reads the ordered query as a subquery; dbplyr then warns that <em>ORDER BY is ignored in subqueries without LIMIT</em>. So <code>collect()</code> first and continue locally, or call <code>arrange()</code> last with a key you write: <a href="https://sayuks.github.io/marginplyr/vignettes/recipes.html#sort-the-newest-year-first">Sort the newest year first</a> gives the key, and <a href="https://sayuks.github.io/marginplyr/vignettes/recipes.html#pivot-a-lazy-result-after-collecting">Pivot a lazy result after collecting</a> and <a href="https://sayuks.github.io/marginplyr/vignettes/recipes.html#the-same-join-against-a-lazy-table">The same join against a lazy table</a> work it through for a pivot and a join.</p>
+<p>Use <code>compute()</code> instead of <code>collect()</code> when the next stage should remain in the database. It executes the query and stores the result there as a remote table, so what reads it afterwards is still a lazy query against the connection:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>duckdb_stage <span class="ot">&lt;-</span> <span class="fu">compute</span>(duckdb_query)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(duckdb_stage)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;tbl_duckdb_connection&quot; &quot;tbl_dbi&quot;               &quot;tbl_sql&quot;              
+[4] &quot;tbl_lazy&quot;              &quot;tbl&quot;                  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>duckdb_stage <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(level <span class="sc">==</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 4
+  region store revenue level
+  &lt;chr&gt;  &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt;
+1 East   Total   11200     1
+2 West   Total   12100     1</code></pre>
+</div>
+</div>
+<p>On SQLite, direct <code>compute()</code> of a Margin result has a contract of its own, stated under <a href="https://sayuks.github.io/marginplyr/man/summarize_with_margins.html#sqlite-materialization"><em>SQLite materialization</em></a> in the <code>summarize_with_margins()</code> reference.</p>
+<p>Once the database holds any macro you defined, an input that calls one of DuckDB’s own scalar macros, such as <code>nullif()</code>, is refused too, even when it never calls yours: your macro could replace a name inside their bodies, so marginplyr cannot rule out source work hidden in the input. Call <code>compute()</code> on the input first, and the Margin verb reads the stored table instead. <em>When marginplyr queries your data</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#when-marginplyr-queries-your-data"><code>margin_verbs</code> reference</a> states the full rule.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span></code></pre></div>
+</div>
+<p>DuckDB also preserves factor grouping columns represented as enums. When a factor dimension uses <code>.margin_label = NA_character_</code> or <code>NULL</code>, marginplyr leaves the omitted dimension as a typed SQL <code>NULL</code>; it never attempts to add an NA enum label. A non-missing label is added as an enum level and is placed last by default or first with <code>.margin_label_position = &quot;first&quot;</code>.</p>
+<h2 data-number="6" id="check_margin_label-on-lazy-inputs"><span class="header-section-number">6</span> <code>.check_margin_label</code> on lazy inputs</h2>
+<p>Lazy inputs default to <code>.check_margin_label = FALSE</code>, and what that default gives up is not free: an <em>observed</em> collision — a real value already in the data equal to <code>.margin_label</code> — goes undetected, so the result carries one row for that value and one row for the margin, and neither the row itself nor code reading the result afterward can tell which is which. <em>When marginplyr queries your data</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#when-marginplyr-queries-your-data"><code>margin_verbs</code> reference</a> states the rule this default follows. <code>nest_by_with_margins()</code> reads a <code>dtplyr</code> step’s rows when called, so it checks one by default.</p>
+<p>Two protections hold at no added query. The first applies wherever marginplyr holds factor-level metadata.</p>
+<p>A label equal to a <em>declared</em> factor level is rejected there, because the level is already known from the column’s metadata and finding the collision reads nothing. The enum preservation above is what makes this visible on DuckDB: <code>region</code> below declares <code>&quot;Total&quot;</code> as an unused level, and <code>.margin_label = &quot;Total&quot;</code> is rejected before the result query is built, even though <code>.check_margin_label</code> is left at its lazy default:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>region_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>, <span class="st">&quot;Total&quot;</span>)),</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>region_db <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  con,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  region_data,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;region_data&quot;</span>,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>region_db <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">total =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize_with_margins()`:
+! &quot;Total&quot; is already a factor level in grouping column:
+ℹ `region`.
+ℹ Choose another `.margin_label`.</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span></code></pre></div>
+</div>
+<p>Arrow is different. A factor Margin dimension there returns as character, so Arrow does not expose its declared levels to this check; see <em>Arrow inputs</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#arrow-inputs"><code>margin_verbs</code> reference</a>. An unused declared level therefore does not make two result rows look alike. An observed collision still does, and <code>.check_margin_label = TRUE</code> rejects it.</p>
+<p>Keeping <code>grouping_bit()</code> or <code>grouping_id()</code> in the result is the other free protection: either identifies every margin row structurally, so a source row and a margin row that print alike still differ in a column you can read, whatever <code>.check_margin_label</code> finds or misses.</p>
+<p>Opt into <code>.check_margin_label = TRUE</code> when that query is worth its cost for your backend and workload: it scans every input row of the checked columns.</p>
+<h2 data-number="7" id="portable-fallback-sql"><span class="header-section-number">7</span> Portable fallback SQL</h2>
+<p>marginplyr emits native <code>GROUPING SETS</code> only for summaries on the DuckDB and PostgreSQL dialects, and no option requests it elsewhere. Everything else uses a portable query that joins one branch per grouping set with <code>UNION ALL</code>:</p>
+<ul>
+<li>every other SQL dialect, even where the database itself supports <code>GROUPING SETS</code>; Redshift, Snowflake, SQL Server, Oracle, Spark SQL, and MySQL all receive the portable query;</li>
+<li>a <code>.duplicates = &quot;keep&quot;</code> summary on PostgreSQL, and on DuckDB when it also names <code>.id</code> or computes a share, since each occurrence then has to be numbered;</li>
+<li>a summary that places a Grouping helper inside an aggregate, such as <code>sum(grouping_bit(region) * revenue)</code>, or inside a function dbplyr passes to the database untranslated;</li>
+<li>every <code>expand_with_margins()</code> call, DuckDB and PostgreSQL included.</li>
+</ul>
+<p>How often the portable query reads its input depends on the verb and the backend:</p>
+<ul>
+<li>A summary reads the source once per grouping set. On every dialect except DuckDB and PostgreSQL it also begins with a branch that returns zero rows, <code>WHERE (0)</code> on SQLite below, that exists only to fix the result’s column types, so the three-set rollup below names <code>`df`</code> four times. On a live SQLite connection, <code>.sort</code> adds one more zero-row branch.</li>
+<li>An expansion on DuckDB, PostgreSQL, or a live SQLite 3.35 or later connection reads its input once into a common table expression, which DuckDB and SQLite are told to materialize and PostgreSQL materializes because every branch references it. The cost there is one materialized copy of the input rather than one scan per set; SQLite still adds a zero-row branch over the source.</li>
+<li>An expansion on any other connection, including the SQLite simulator below, reads the source once per grouping set after the zero-row branch, and SQLite adds a second zero-row branch.</li>
+</ul>
+<p>A branch that reads the source repeats the input’s whole lazy pipeline: on SQLite, a filtered and joined input under a <code>cube()</code> of two dimensions renders its join five times. The number of branches grows with the plan, and a <code>cube()</code> of n dimensions is 2^n grouping sets. Every path except a native summary builds one branch per grouping set in your R session before the database sees the query: a summary of 4,096 grouping sets on a near-empty SQLite table took over two minutes to build and collect. A Grouping plan of more than 4,096 grouping sets is therefore refused on every backend unless <code>options(marginplyr.max_grouping_sets = )</code> raises the limit; see <a href="#grouping-specifications-from-user-input">Grouping specifications from user input</a>. Inspect the database’s query plan for large workloads; marginplyr does not claim that either translation is universally faster.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>sqlite_sales <span class="ot">&lt;-</span> dbplyr<span class="sc">::</span><span class="fu">tbl_lazy</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  january_sales,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">con =</span> dbplyr<span class="sc">::</span><span class="fu">simulate_sqlite</span>()</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>sqlite_query <span class="ot">&lt;-</span> sqlite_sales <span class="sc">|&gt;</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">level =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="fu">show_query</span>(sqlite_query)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT
+  CAST(`region` AS TEXT) AS `region`,
+  CAST(`store` AS TEXT) AS `store`,
+  NULL AS `revenue`,
+  NULL AS `level`
+FROM `df`
+WHERE (0)
+
+UNION ALL
+
+SELECT *
+FROM (
+  SELECT *
+  FROM (
+    SELECT
+      CAST(`region` AS TEXT) AS `region`,
+      CAST(`store` AS TEXT) AS `store`,
+      `revenue`,
+      `level`
+    FROM (
+      SELECT
+        `..marginplyr_key_1` AS `region`,
+        `..marginplyr_key_2` AS `store`,
+        SUM(`revenue`) AS `revenue`,
+        0 AS `level`
+      FROM (
+        SELECT
+          *,
+          `region` AS `..marginplyr_key_1`,
+          `store` AS `..marginplyr_key_2`
+        FROM `df`
+      ) AS `q01`
+      GROUP BY `..marginplyr_key_1`, `..marginplyr_key_2`
+    ) AS `q01`
+
+    UNION ALL
+
+    SELECT `region`, &#39;Total&#39; AS `store`, `revenue`, `level`
+    FROM (
+      SELECT CAST(`region` AS TEXT) AS `region`, `revenue`, `level`
+      FROM (
+        SELECT
+          `..marginplyr_key_1` AS `region`,
+          SUM(`revenue`) AS `revenue`,
+          1 AS `level`
+        FROM (
+          SELECT
+            *,
+            `region` AS `..marginplyr_key_1`,
+            `store` AS `..marginplyr_key_2`
+          FROM `df`
+        ) AS `q01`
+        GROUP BY `..marginplyr_key_1`
+      ) AS `q01`
+    ) AS `q01`
+  ) AS `q01`
+  WHERE (1)
+
+  UNION ALL
+
+  SELECT
+    CASE WHEN (`..marginplyr_placeholder_1` &gt;= 0) THEN `region` WHEN NOT (`..marginplyr_placeholder_1` &gt;= 0) THEN `region` END AS `region`,
+    `store`,
+    `revenue`,
+    `level`
+  FROM (
+    SELECT &#39;Total&#39; AS `region`, &#39;Total&#39; AS `store`, *
+    FROM (
+      SELECT
+        SUM(`revenue`) AS `revenue`,
+        3 AS `level`,
+        COUNT(*) AS `..marginplyr_placeholder_1`
+      FROM (
+        SELECT
+          *,
+          `region` AS `..marginplyr_key_1`,
+          `store` AS `..marginplyr_key_2`
+        FROM `df`
+      ) AS `q01`
+    ) AS `q01`
+  ) AS `q01`
+) AS `q01`
+WHERE (1)</code></pre>
+</div>
+</div>
+<p>This SQL is longer than the native form, but it preserves the same requested grouping levels and Margin labels. Which of the two translations runs is chosen from the connection’s SQL dialect; analysis code does not need a different Grouping specification.</p>
+<p><code>expand_with_margins()</code> also stays lazy, and on every backend its SQL makes the row-expansion branches explicit. On the SQLite simulator, <code>expand_with_margins(sqlite_sales, .grouping = rollup(region, store))</code> renders two zero-row branches that fix the column types, then one branch per grouping set, each reading <code>`df`</code> and writing <code>&#39;Total&#39;</code> into the dimensions its set omits, all joined by <code>UNION ALL</code>.</p>
+<h2 data-number="8" id="grouping-specifications-from-user-input"><span class="header-section-number">8</span> Grouping specifications from user input</h2>
+<p>A <code>cube()</code> doubles with each column it selects, so a selection helper reaches a large plan without naming a column. On a table with 13 flag columns, <code>cube(starts_with(&quot;flag_&quot;))</code> asks for 8,192 grouping sets, more than the limit of 4,096, and is refused before a branch is built:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>flags <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  stats<span class="sc">::</span><span class="fu">setNames</span>(<span class="fu">as.list</span>(<span class="fu">rep</span>(<span class="st">&quot;y&quot;</span>, <span class="dv">13</span>)), <span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>))</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="fu">inspect_grouping</span>(flags, <span class="at">.grouping =</span> <span class="fu">cube</span>(<span class="fu">starts_with</span>(<span class="st">&quot;flag_&quot;</span>)))</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `inspect_grouping()`:
+! A `cube()` in the Grouping specification expands to 8,192 grouping sets, more than the limit of 4,096.
+ℹ Use fewer Margin dimensions or a narrower Grouping specification.
+ℹ Or raise the limit with `options(marginplyr.max_grouping_sets = )`, which takes a whole number or `Inf`.</code></pre>
+</div>
+</div>
+<p>An application that passes its user’s column choice into a Grouping specification, as in <code>cube(all_of(chosen))</code>, cannot rely on the limit to make that safe. At 4,096 grouping sets a summary still takes minutes to build on the backends that build one branch per set, an expansion returns one copy of every input row per set, and a portable summary reads its source once per set. What bounds the call is the application limiting how many columns can be chosen, the database’s own limits, such as a statement timeout, a memory limit or a billing cap, and <code>setTimeLimit()</code> around the call. A time limit ends the call with an error, but not always with the time-limit message: where it strikes inside dplyr, dplyr’s own error can arrive instead. Handle any error from the call rather than matching the message:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># `expr` is evaluated after the limit is set, and the limit is lifted</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># however the call ends.</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>within_time_limit <span class="ot">&lt;-</span> <span class="cf">function</span>(expr, seconds) {</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">setTimeLimit</span>(<span class="at">elapsed =</span> seconds, <span class="at">transient =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">on.exit</span>(<span class="fu">setTimeLimit</span>(<span class="at">elapsed =</span> <span class="cn">Inf</span>))</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>  expr</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">within_time_limit</span>(</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>      sales,</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">.grouping =</span> <span class="fu">cube</span>(<span class="fu">all_of</span>(chosen))</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">seconds =</span> <span class="dv">30</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">error =</span> <span class="cf">function</span>(cnd) <span class="cn">NULL</span></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<h2 data-number="9" id="record-the-sql-marginplyr-prepares"><span class="header-section-number">9</span> Record the SQL marginplyr prepares</h2>
+<p>A call’s record has two kinds of row. Its internal rows are what marginplyr sent while building the call; its <code>&quot;result&quot;</code> row is what your <code>collect()</code> will send.</p>
+<p><code>show_query()</code> displays only the result query. To see the internal rows too, set <code>options(marginplyr.audit_sql = TRUE)</code> <strong>before</strong> the Margin verb call or <code>inspect_grouping()</code> call, then read them with <code>last_sent_queries(include_result = FALSE)</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">options</span>(<span class="at">marginplyr.audit_sql =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>audit_con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>audit_sales <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  audit_con,</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  january_sales,</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;january_sales&quot;</span>,</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>audit_query <span class="ot">&lt;-</span> audit_sales <span class="sc">|&gt;</span></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">.check_margin_label =</span> <span class="cn">TRUE</span></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>internal <span class="ot">&lt;-</span> <span class="fu">last_sent_queries</span>(<span class="at">include_result =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a>internal<span class="sc">$</span>purpose</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;relation_catalog&quot;         &quot;selection_proxy&quot;         
+[3] &quot;observed_label_collision&quot;</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(internal<span class="sc">$</span>sql[<span class="sc">!</span><span class="fu">is.na</span>(internal<span class="sc">$</span>sql)])</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>SELECT database_name, schema_name, table_name AS relation_name, &#39;table&#39; AS kind, NULL::VARCHAR AS definition, system.main.current_database() AS default_database, system.main.current_setting(&#39;search_path&#39;) AS search_path FROM system.main.duckdb_tables() UNION ALL SELECT database_name, schema_name, view_name, &#39;view&#39;, sql, system.main.current_database(), system.main.current_setting(&#39;search_path&#39;) FROM system.main.duckdb_views() UNION ALL SELECT database_name, schema_name, function_name, function_type, macro_definition, system.main.current_database(), system.main.current_setting(&#39;search_path&#39;) FROM system.main.duckdb_functions() WHERE function_type IN (&#39;macro&#39;, &#39;table_macro&#39;) UNION ALL SELECT NULL, NULL, keyword_name, &#39;keyword&#39;, keyword_category, system.main.current_database(), system.main.current_setting(&#39;search_path&#39;) FROM system.main.duckdb_keywords()
+SELECT * FROM system.main.query(&#39;SELECT *
+FROM january_sales
+LIMIT 0&#39;)
+SELECT
+  SUM(CASE WHEN (TRY_CAST(region AS TEXT) = &#39;Total&#39;) THEN 1 ELSE 0 END) AS region,
+  SUM(CASE WHEN (TRY_CAST(store AS TEXT) = &#39;Total&#39;) THEN 1 ELSE 0 END) AS store
+FROM january_sales</code></pre>
+</div>
+</div>
+<p>The first row is DuckDB’s catalog query, and the last is the observed Margin label check that <code>.check_margin_label = TRUE</code> requested: it scans every input row of the checked columns and retrieves one row, with one collision count per checked column. Recording sends no query of its own.</p>
+<p>Each <code>purpose</code> names why a row was recorded. Only <code>&quot;result&quot;</code> is stable; the other names describe today’s internal work and may change:</p>
+<ul>
+<li><code>&quot;result&quot;</code>: the query the verb returns, rendered but not executed.</li>
+<li><code>&quot;relation_catalog&quot;</code>: DuckDB’s catalog query, checking that the input hides no source work behind a view or macro.</li>
+<li><code>&quot;selection_proxy&quot;</code>: the zero-row read of the input that recovers column types and factor levels.</li>
+<li><code>&quot;observed_label_collision&quot;</code>: the label check <code>.check_margin_label = TRUE</code> requests.</li>
+<li><code>&quot;share_dialect&quot;</code>: the table-free question a contextual share — <code>share_of_parent()</code> or <code>share_of_total()</code> — asks, whether the dialect refuses a summary that is not a number.</li>
+<li><code>&quot;share_dialect_control&quot;</code>: the numeric query sent after that question raised, confirming the connection could be asked at all.</li>
+<li><code>&quot;share_dialect_transaction&quot;</code>: on RPostgres within a caller’s transaction, a savepoint statement isolating those two questions.</li>
+</ul>
+<p>The default view adds the <code>&quot;result&quot;</code> row, the SQL that <code>collect(audit_query)</code> then executes:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>sent <span class="ot">&lt;-</span> <span class="fu">last_sent_queries</span>()</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(sent<span class="sc">$</span>sql[sent<span class="sc">$</span>purpose <span class="sc">==</span> <span class="st">&quot;result&quot;</span>])</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>SELECT
+  CASE WHEN (&quot;..marginplyr_grouping_1&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_1&quot; = 1) THEN (TRY_CAST(region AS TEXT)) END AS region,
+  CASE WHEN (&quot;..marginplyr_grouping_2&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_2&quot; = 1) THEN (TRY_CAST(store AS TEXT)) END AS store,
+  revenue
+FROM (
+  SELECT
+    region,
+    store,
+    SUM(revenue) AS revenue,
+    GROUPING(region) AS &quot;..marginplyr_grouping_1&quot;,
+    GROUPING(store) AS &quot;..marginplyr_grouping_2&quot;
+  FROM january_sales
+  GROUP BY GROUPING SETS ((region, store), (region), ())
+) AS q01</code></pre>
+</div>
+</div>
+<p>This is the guide’s first share request on DuckDB, so it sends the dialect question; DuckDB rejects the string aggregate, and the numeric control follows. A later share request reuses the answer and records neither row:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>share_query <span class="ot">&lt;-</span> <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  audit_sales, <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">share =</span> <span class="fu">share_of_total</span>(revenue), <span class="at">.grouping =</span> <span class="fu">rollup</span>(region)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="fu">last_sent_queries</span>(<span class="at">include_result =</span> <span class="cn">FALSE</span>)[<span class="st">&quot;purpose&quot;</span>]</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 1
+  purpose              
+  &lt;chr&gt;                
+1 relation_catalog     
+2 selection_proxy      
+3 share_dialect        
+4 share_dialect_control</code></pre>
+</div>
+</div>
+<p><code>details = TRUE</code> adds each row’s <code>source</code>, <code>status</code>, and captured <code>conditions</code>. The <a href="https://sayuks.github.io/marginplyr/man/last_sent_queries.html"><code>last_sent_queries()</code> reference</a> defines them and states what the record promises: what replaces it, what a failed call leaves, and what an empty view means. <em>When marginplyr queries your data</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#when-marginplyr-queries-your-data"><code>margin_verbs</code> reference</a> enumerates the operations and applicable backends.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(audit_con)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(old)</span></code></pre></div>
+</div>
+<h2 data-number="10" id="parent-shares-use-a-staged-lazy-query"><span class="header-section-number">10</span> Parent shares use a staged lazy query</h2>
+<p><code>share_of_parent()</code> needs a denominator from another grouping-set row, so it cannot be translated as one ordinary aggregate expression. marginplyr first computes the ordinary summaries for every grouping set, then builds one denominator lookup — the parent row for each result row — shared by every requested measure. <code>.check_share_source = FALSE</code> appears here because the simulated connection executes nothing, so it cannot be asked how its dialect treats an ineligible share source.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>parent_query <span class="ot">&lt;-</span> postgres_sales <span class="sc">|&gt;</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_share =</span> <span class="fu">share_of_parent</span>(revenue),</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.check_share_source =</span> <span class="cn">FALSE</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="fu">show_query</span>(parent_query)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT
+  &quot;region&quot;,
+  &quot;store&quot;,
+  &quot;revenue&quot;,
+  CASE WHEN (&quot;..marginplyr_set_id_1&quot; IN (3)) THEN 1.0 WHEN NOT (&quot;..marginplyr_set_id_1&quot; IN (3)) THEN (CASE WHEN ((&quot;revenue&quot; IS NULL) OR (&quot;..marginplyr_denominator_of_revenue_1&quot; IS NULL) OR &quot;..marginplyr_denominator_of_revenue_1&quot; = 0) THEN NULL WHEN NOT ((&quot;revenue&quot; IS NULL) OR (&quot;..marginplyr_denominator_of_revenue_1&quot; IS NULL) OR &quot;..marginplyr_denominator_of_revenue_1&quot; = 0) THEN (CAST(&quot;revenue&quot; * 1 AS NUMERIC) / CAST(&quot;..marginplyr_denominator_of_revenue_1&quot; AS NUMERIC)) END) END AS &quot;revenue_share&quot;
+FROM (
+  SELECT
+    &quot;region&quot;,
+    &quot;store&quot;,
+    &quot;revenue&quot;,
+    &quot;revenue_share&quot;,
+    &quot;..marginplyr_set_id_1&quot;,
+    &quot;..marginplyr_parent_original_1&quot;,
+    &quot;..marginplyr_parent_original_2&quot;,
+    CASE WHEN (&quot;..marginplyr_set_id_1&quot; IN (2)) THEN (MAX(CASE WHEN (&quot;..marginplyr_set_id_1&quot; = 3) THEN &quot;revenue&quot; WHEN NOT (&quot;..marginplyr_set_id_1&quot; = 3) THEN NULL END) OVER ()) WHEN NOT (&quot;..marginplyr_set_id_1&quot; IN (2)) THEN &quot;..marginplyr_denominator_of_revenue_1&quot; END AS &quot;..marginplyr_denominator_of_revenue_1&quot;
+  FROM (
+    SELECT
+      *,
+      MAX(CASE WHEN (&quot;..marginplyr_set_id_1&quot; = 2) THEN &quot;revenue&quot; WHEN NOT (&quot;..marginplyr_set_id_1&quot; = 2) THEN NULL END) OVER (PARTITION BY &quot;..marginplyr_parent_original_1&quot;) AS &quot;..marginplyr_denominator_of_revenue_1&quot;
+    FROM (
+      SELECT
+        CASE WHEN (&quot;..marginplyr_grouping_1&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_1&quot; = 1) THEN (CAST(&quot;region&quot; AS TEXT)) END AS &quot;region&quot;,
+        CASE WHEN (&quot;..marginplyr_grouping_2&quot; = 1) THEN &#39;Total&#39; WHEN NOT (&quot;..marginplyr_grouping_2&quot; = 1) THEN (CAST(&quot;store&quot; AS TEXT)) END AS &quot;store&quot;,
+        &quot;revenue&quot;,
+        &quot;revenue_share&quot;,
+        &quot;..marginplyr_set_id_1&quot;,
+        &quot;..marginplyr_parent_original_1&quot;,
+        &quot;..marginplyr_parent_original_2&quot;
+      FROM (
+        SELECT
+          *,
+          &quot;region&quot; AS &quot;..marginplyr_parent_original_1&quot;,
+          &quot;store&quot; AS &quot;..marginplyr_parent_original_2&quot;
+        FROM (
+          SELECT
+            &quot;region&quot;,
+            &quot;store&quot;,
+            SUM(&quot;revenue&quot;) AS &quot;revenue&quot;,
+            NULL AS &quot;revenue_share&quot;,
+            CASE WHEN GROUPING(&quot;region&quot;) = 0 AND GROUPING(&quot;store&quot;) = 0 THEN 1 WHEN GROUPING(&quot;region&quot;) = 0 AND GROUPING(&quot;store&quot;) = 1 THEN 2 WHEN GROUPING(&quot;region&quot;) = 1 AND GROUPING(&quot;store&quot;) = 1 THEN 3 END AS &quot;..marginplyr_set_id_1&quot;,
+            GROUPING(&quot;region&quot;) AS &quot;..marginplyr_grouping_1&quot;,
+            GROUPING(&quot;store&quot;) AS &quot;..marginplyr_grouping_2&quot;
+          FROM &quot;df&quot;
+          GROUP BY GROUPING SETS ((&quot;region&quot;, &quot;store&quot;), (&quot;region&quot;), ())
+        ) AS &quot;q01&quot;
+      ) AS &quot;q01&quot;
+    ) AS &quot;q01&quot;
+  ) AS &quot;q01&quot;
+) AS &quot;q01&quot;</code></pre>
+</div>
+</div>
+<p>This is still one lazy query. <code>show_query()</code> renders it without execution; only an explicit operation such as <code>collect()</code> or <code>compute()</code> asks the backend to run it. Native and portable grouping adapters both feed the same staged Parent-share contract. Parent matching uses internal Grouping identity and missing-safe keys rather than displayed Margin labels; <a href="https://sayuks.github.io/marginplyr/vignettes/grouping_identity.html#parent-lookup-is-structural">Parent lookup is structural</a> works that through.</p>
+<p><code>share_of_total()</code> stages the same way. Its denominator depends on the fixed <code>.by</code> keys and nothing else. Both helpers use window functions over the staged SQL summaries, so a share agrees with its displayed denominator even for a stateful or nondeterministic source summary. A dialect without window support, such as Access, reports an unsupported operation when rendering or executing the query; explicitly collect its input first to request local shares.</p>
+<p><em>Lazy execution boundaries</em> in the <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html#lazy-execution-boundaries"><code>share_of_parent()</code> reference</a> states how each dialect treats a share source of the wrong type and what <code>.check_share_source = FALSE</code> changes. marginplyr reads no row of your data to learn which a dialect does: it asks, with at most two queries referencing none of your tables. DuckDB refuses an ineligible source itself, so on a live DuckDB table the diagnostic is DuckDB’s own, and the column it names carries the name of the summary to rewrite. The remedy is an explicit conversion to a number in that ordinary summary:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>sample_con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(<span class="at">shared_home =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>sample_sales <span class="ot">&lt;-</span> <span class="fu">copy_to</span>(</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  sample_con,</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  january_sales,</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;january_sales&quot;</span>,</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">temporary =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>sample_sales <span class="sc">|&gt;</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">last_channel =</span> <span class="fu">max</span>(channel, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">last_channel_share =</span> <span class="fu">share_of_parent</span>(last_channel),</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `collect()`:
+! Failed to collect lazy table.
+Caused by error in `DBI::dbSendQuery()`:
+! Binder Error: No function matches the given name and argument types &#39;*(VARCHAR, INTEGER_LITERAL)&#39;. You might need to add explicit type casts.
+    Candidate functions:
+    &quot;*&quot;(&quot;left&quot; TINYINT, &quot;right&quot; TINYINT, /) -&gt; TINYINT
+    &quot;*&quot;(&quot;left&quot; SMALLINT, &quot;right&quot; SMALLINT, /) -&gt; SMALLINT
+    &quot;*&quot;(&quot;left&quot; INTEGER, &quot;right&quot; INTEGER, /) -&gt; INTEGER
+    &quot;*&quot;(&quot;left&quot; BIGINT, &quot;right&quot; BIGINT, /) -&gt; BIGINT
+    &quot;*&quot;(&quot;left&quot; HUGEINT, &quot;right&quot; HUGEINT, /) -&gt; HUGEINT
+    &quot;*&quot;(&quot;left&quot; FLOAT, &quot;right&quot; FLOAT, /) -&gt; FLOAT
+    &quot;*&quot;(&quot;left&quot; DOUBLE, &quot;right&quot; DOUBLE, /) -&gt; DOUBLE
+    &quot;*&quot;(&quot;left&quot; DECIMAL, &quot;right&quot; DECIMAL, /) -&gt; DECIMAL
+    &quot;*&quot;(&quot;left&quot; UTINYINT, &quot;right&quot; UTINYINT, /) -&gt; UTINYINT
+    &quot;*&quot;(&quot;left&quot; USMALLINT, &quot;right&quot; USMALLINT, /) -&gt; USMALLINT
+    &quot;*&quot;(&quot;left&quot; UINTEGER, &quot;right&quot; UINTEGER, /) -&gt; UINTEGER
+    &quot;*&quot;(&quot;left&quot; UBIGINT, &quot;right&quot; UBIGINT, /) -&gt; UBIGINT
+    &quot;*&quot;(&quot;left&quot; UHUGEINT, &quot;right&quot; UHUGEINT, /) -&gt; UHUGEINT
+    &quot;*&quot;(&quot;left&quot; INTERVAL, &quot;right&quot; DOUBLE, /) -&gt; INTERVAL
+    &quot;*&quot;(&quot;left&quot; DOUBLE, &quot;right&quot; INTERVAL, /) -&gt; INTERVAL
+    &quot;*&quot;(&quot;left&quot; BIGINT, &quot;right&quot; INTERVAL, /) -&gt; INTERVAL
+    &quot;*&quot;(&quot;left&quot; INTERVAL, &quot;right&quot; BIGINT, /) -&gt; INTERVAL
+
+
+LINE 5: ...inplyr_denominator_of_last_channel_1&quot; = 0) THEN (TRY_CAST((last_channel * 1) - 0 AS DOUBLE) / TRY_CAST(&quot;..marginplyr_d...
+                                                                      ^^^^^^^^^^^^^^^^
+ℹ Context: rapi_prepare
+ℹ Error type: BINDER</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(sample_con)</span></code></pre></div>
+</div>
+<p>The dialect’s answer settles the case once per R session and is reused for every later connection carrying that dialect. A question left unanswered — a dropped connection, a permissions failure, a dialect whose SQL scaffolding the question lacks, or a query that could not be built against the connection — refuses the share the same way, but nothing about it is remembered, so the next share request asks again. Inside a transaction begun through DBI with RPostgres, a savepoint isolates the two questions; up to four transaction control statements preserve earlier work, leave commit or rollback to you, read none of your tables, and are recorded by <code>last_sent_queries()</code> as <code>share_dialect_transaction</code> rows.</p>
+<p>A dialect is asked about type alone; <em><a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html#lazy-execution-boundaries">Lazy execution boundaries</a></em> says where a summary that is not one value per grouping row surfaces. On DuckDB and PostgreSQL the result query checks a bare, single-argument <code>UNNEST()</code> at the top level of a direct <code>dbplyr::sql()</code> share source, such as <code>SUM(amount) + UNNEST(ARRAY[10])</code>: an array of zero or more than one element causes a database error on execution. The check recognizes SQL expressions with standard quotes and without comments.</p>
+<p>With <code>.check_share_source = FALSE</code> on live SQLite, a direct <code>collect()</code> keeps a declared double share when the result is empty or a finite prefix contains only missing shares; <em>SQLite materialization</em> in the <a href="https://sayuks.github.io/marginplyr/man/summarize_with_margins.html#sqlite-materialization"><code>summarize_with_margins()</code> reference</a> covers direct <code>compute()</code>.</p>
+<p>The <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html"><code>share_of_parent()</code> reference</a> states both helpers’ supported sources, value rules, <code>across()</code> forms, and empty inputs.</p>
+<h2 data-number="11" id="completion-stays-in-the-lazy-input-pipeline"><span class="header-section-number">11</span> Completion stays in the lazy input pipeline</h2>
+<p>marginplyr does not create absent dimension keys or move completion data between R and a database. Use a same-connection dimension relation, or move a local relation explicitly before the Margin operation. The <a href="https://sayuks.github.io/marginplyr/vignettes/completing_keys.html">Complete absent keys before margins guide</a> shows a lazy dimension-table union and join, <code>dbplyr::copy_inline()</code> for small local keys, and explicit <code>dplyr::copy_to()</code> for larger or reusable keys.</p>
+<h2 data-number="12" id="other-lazy-backends"><span class="header-section-number">12</span> Other lazy backends</h2>
+<p>dtplyr is lazy without being a SQL connection: the Margin verb returns a lazy step, and <code>collect()</code> runs the data.table code it built:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>dt_query <span class="ot">&lt;-</span> january_sales <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="fu">collect</span>(dt_query)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 3
+  region store         revenue
+  &lt;chr&gt;  &lt;chr&gt;           &lt;dbl&gt;
+1 East   &lt;NA&gt;             2200
+2 East   Boston           6000
+3 East   New York         3000
+4 West   San Francisco    7200
+5 West   Seattle          4900
+6 East   Total           11200
+7 West   Total           12100
+8 Total  Total           23300</code></pre>
+</div>
+</div>
+<p>Loading dtplyr does not attach data.table, but a session that also calls <code>library(data.table)</code> after marginplyr gets data.table’s <code>rollup()</code> and <code>cube()</code> in place of marginplyr’s. The call above is then refused with an error naming <code>data.table::rollup()</code>. Write <code>marginplyr::rollup()</code> and <code>marginplyr::cube()</code>, or attach marginplyr last.</p>
+<p>A derived dtplyr step can compute column types or factor levels from its source values. A request for zero output rows can still run that upstream calculation over every source row before discarding them. marginplyr therefore reads the types only of steps whose output types follow from their input types alone: <code>filter()</code>, <code>select()</code>, <code>rename()</code>, <code>relocate()</code>, <code>arrange()</code>, <code>slice()</code>, <code>head()</code>, <code>distinct()</code>, <code>tidyr::drop_na()</code>, a join, and a <code>transmute()</code> or a <code>mutate()</code> directly on <code>lazy_dt()</code> that adds constants, column copies, or arithmetic on numeric columns. Any other step is refused before processing source rows, including an aggregate such as <code>summarise()</code> or <code>count()</code> and a <code>mutate()</code> that calls another function:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>january_sales <span class="sc">|&gt;</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">region =</span> <span class="fu">factor</span>(region, <span class="at">levels =</span> <span class="fu">unique</span>(region))) <span class="sc">|&gt;</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inspect_grouping</span>(<span class="at">.grouping =</span> <span class="fu">rollup</span>(<span class="fu">where</span>(is.factor)))</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `inspect_grouping()`:
+! Can&#39;t safely determine column metadata for `.data` from this dtplyr step.
+ℹ Obtaining its types or factor levels here could evaluate upstream operations on source rows.
+ℹ If you want that work to happen now, collect the input with `dplyr::collect()` and pass the resulting data frame.</code></pre>
+</div>
+</div>
+<p>Either remedy runs the step’s upstream operations now. <code>collect()</code> it and pass the resulting data frame, or stay in data.table: materialize the step with <code>data.table::as.data.table()</code> and wrap the table in <code>lazy_dt()</code> again, which gives the Margin verb a root whose types it can read:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>january_sales <span class="sc">|&gt;</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">region =</span> <span class="fu">factor</span>(region, <span class="at">levels =</span> <span class="fu">unique</span>(region))) <span class="sc">|&gt;</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  data.table<span class="sc">::</span><span class="fu">as.data.table</span>() <span class="sc">|&gt;</span></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inspect_grouping</span>(<span class="at">.grouping =</span> <span class="fu">rollup</span>(<span class="fu">where</span>(is.factor)))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 6
+  set_id fixed included omitted  grouping_bits grouping_id
+   &lt;int&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;    &lt;chr&gt;               &lt;int&gt;
+1      1 ()    (region) ()       region=0                0
+2      2 ()    ()       (region) region=1                1</code></pre>
+</div>
+</div>
+<p>The step has to be built with <code>immutable = TRUE</code>, which is what <code>lazy_dt()</code> does by default. A Margin verb builds one branch per grouping set from the step it is given, and when the step was built with <code>immutable = FALSE</code> data.table writes every one of those branches back to your own table by reference. That returns a result in which each row carries the Margin label, and leaves you holding a table that has lost a column or had its names permuted. Such an input is refused before any branch is built:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>data.table<span class="sc">::</span><span class="fu">as.data.table</span>(january_sales) <span class="sc">|&gt;</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>(<span class="at">immutable =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_with_margins</span>(<span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store))</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `expand_with_margins()`:
+! `.data` comes from `dtplyr::lazy_dt(immutable = FALSE)`.
+ℹ A Margin verb builds one branch per grouping set from the same step, and data.table writes each branch to your table by reference.
+ℹ Rebuild the input with `dtplyr::lazy_dt(immutable = TRUE)`.</code></pre>
+</div>
+</div>
+<p><code>nest_with_margins()</code> also supports dtplyr and remains lazy until collection. SQL database and Arrow tables cannot use the nesting verbs because their result contains a list column:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>postgres_sales <span class="sc">|&gt;</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nest_with_margins</span>(</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `nest_with_margins()`:
+! `.data` must be one of the following classes, which can be nested: `data.frame` or `dtplyr_step`.
+ℹ Collect it with `dplyr::collect()` first.
+ℹ Collection changes the default of `.check_margin_label` from `FALSE` to `TRUE`; set it explicitly when re-running this call.</code></pre>
+</div>
+</div>
+<p><code>nest_by_with_margins()</code> is the row-wise counterpart. On dtplyr it is the one Margin verb that collects a lazy input without being asked: a row-wise data frame is a local object, so it has nothing lazy to return. Its own <em>dtplyr inputs</em> section in the <a href="https://sayuks.github.io/marginplyr/man/nest_by_with_margins.html#dtplyr-inputs"><code>nest_by_with_margins()</code> reference</a> states this. Its detail tables are the ones dtplyr built, so each cell is a <code>data.table</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>january_sales <span class="sc">|&gt;</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nest_by_with_margins</span>(</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">revenue =</span> <span class="fu">sum</span>(data<span class="sc">$</span>revenue))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 4
+# Rowwise:  region, store
+  region store         data         revenue
+  &lt;chr&gt;  &lt;chr&gt;         &lt;list&gt;         &lt;dbl&gt;
+1 East   &lt;NA&gt;          &lt;dt [1 × 6]&gt;    2200
+2 East   Boston        &lt;dt [1 × 6]&gt;    6000
+3 East   New York      &lt;dt [1 × 6]&gt;    3000
+4 West   San Francisco &lt;dt [1 × 6]&gt;    7200
+5 West   Seattle       &lt;dt [2 × 6]&gt;    4900
+6 East   Total         &lt;dt [3 × 6]&gt;   11200
+7 West   Total         &lt;dt [3 × 6]&gt;   12100
+8 Total  Total         &lt;dt [6 × 6]&gt;   23300</code></pre>
+</div>
+</div>
+<p>dtplyr also enforces the contextual-share source rules, for <code>share_of_parent()</code> and <code>share_of_total()</code> alike. A valid request stays a native lazy query, and an ineligible source type or a non-scalar summary raises a marginplyr error at explicit execution, before an invalid grouping row is emitted:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>january_sales <span class="sc">|&gt;</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  dtplyr<span class="sc">::</span><span class="fu">lazy_dt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">last_channel =</span> <span class="fu">max</span>(channel),</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">last_channel_share =</span> <span class="fu">share_of_parent</span>(last_channel),</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize_with_margins()`:
+! Parent share `last_channel_share` requires source summary `last_channel` to be a plain integer or double scalar.
+ℹ Detected type character.
+ℹ Convert it explicitly in the ordinary summary.</code></pre>
+</div>
+</div>
+<p>Arrow summaries and expansions are supported and lazy wherever Arrow can evaluate the summary itself. An Arrow summary reads its source once per grouping set, a Dataset included. An expansion of more than one grouping set instead reads its input into one in-memory Arrow Table when it is consumed, and every branch reads that copy. Two things are refused, for two unrelated reasons.</p>
+<p>The first is a summary Arrow’s own engine cannot evaluate. Arrow answers one of those by reading the whole input — every column, not just the ones the summary names — and computing it in R, so marginplyr refuses it before a row is read:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>arrow<span class="sc">::</span><span class="fu">arrow_table</span>(january_sales) <span class="sc">|&gt;</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">channels =</span> <span class="fu">paste</span>(<span class="fu">sort</span>(<span class="fu">unique</span>(channel)), <span class="at">collapse =</span> <span class="st">&quot;/&quot;</span>),</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize_with_margins()`:
+! Arrow cannot evaluate this summary, so Arrow would read the whole input to compute it:
+ℹ `channels = paste(sort(unique(channel)), collapse = &quot;/&quot;)`.
+ℹ Collect the Arrow input first, then call `summarize_with_margins()`.
+ℹ Collection changes the default of `.check_margin_label` from `FALSE` to `TRUE`; set it explicitly when re-running this call.
+ℹ Select the columns you need before collecting. Arrow reads every column of the input, including the ones a summary does not use.</code></pre>
+</div>
+</div>
+<p><em>Arrow inputs</em> in the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#arrow-inputs"><code>margin_verbs</code> reference</a> states which expressions this reaches, the rewrites the diagnostic names, and what an Arrow dataset answers instead.</p>
+<p>The second is contextual shares. <code>share_of_parent()</code> and <code>share_of_total()</code> are both rejected outright, before any Arrow query is constructed: marginplyr cannot check that a share’s source is a numeric scalar before Arrow builds the query. Collect the input first, or drop the share.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>arrow<span class="sc">::</span><span class="fu">arrow_table</span>(january_sales) <span class="sc">|&gt;</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_share =</span> <span class="fu">share_of_parent</span>(revenue),</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize_with_margins()`:
+! Arrow backends do not support Parent shares because marginplyr cannot enforce their scalar-summary contract safely before an Arrow query is constructed.
+ℹ Other Arrow Margin operations remain supported.
+ℹ Omit `share_of_parent()` or explicitly collect the data before calling `summarize_with_margins()`.
+ℹ Collection changes the default of `.check_margin_label` from `FALSE` to `TRUE`; set it explicitly when re-running this call.</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>arrow<span class="sc">::</span><span class="fu">arrow_table</span>(january_sales) <span class="sc">|&gt;</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_of_total =</span> <span class="fu">share_of_total</span>(revenue),</span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize_with_margins()`:
+! Arrow backends do not support Total shares because marginplyr cannot enforce their scalar-summary contract safely before an Arrow query is constructed.
+ℹ Other Arrow Margin operations remain supported.
+ℹ Omit `share_of_total()` or explicitly collect the data before calling `summarize_with_margins()`.
+ℹ Collection changes the default of `.check_margin_label` from `FALSE` to `TRUE`; set it explicitly when re-running this call.</code></pre>
+</div>
+</div>
+<p>The <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html"><code>share_of_parent()</code> reference</a> states where each backend reports these errors.</p>
+<h3 data-number="12.1" id="which-arrow-inputs-are-supported"><span class="header-section-number">12.1</span> Which Arrow inputs are supported</h3>
+<p>Arrow’s tabular dplyr inputs and marginplyr’s verb-specific contract are:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Summary or expansion</th>
+<th>Inspection</th>
+<th>Nesting</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Table</code>, <code>RecordBatch</code>, or <code>Dataset</code></td>
+<td>Accepted</td>
+<td>Accepted</td>
+<td>Refused; collect first</td>
+</tr>
+<tr class="even">
+<td>Query with no reader source</td>
+<td>Accepted</td>
+<td>Accepted</td>
+<td>Refused; collect first</td>
+</tr>
+<tr class="odd">
+<td><code>RecordBatchReader</code></td>
+<td>Refused; materialize first</td>
+<td>Accepted</td>
+<td>Refused; collect first</td>
+</tr>
+<tr class="even">
+<td>Query with any reader source</td>
+<td>Refused; materialize first</td>
+<td>Accepted</td>
+<td>Refused; collect first</td>
+</tr>
+<tr class="odd">
+<td>Non-tabular Arrow object</td>
+<td>General input refusal</td>
+<td>General input refusal</td>
+<td>General input refusal</td>
+</tr>
+</tbody>
+</table>
+<p>A query is judged by its complete source graph, so its class alone does not tell you which row applies.</p>
+<p><code>RecordBatchReader</code> is one-pass, while a Margin operation may build one branch per grouping set. Summary and expansion therefore refuse both a direct reader and a query whose source graph contains one. Use <code>arrow::as_arrow_table()</code> to consume every batch once and make the reusable table explicit. <code>inspect_grouping()</code> executes no branch, so it accepts a direct reader or a reader-backed query without consuming either. A direct reader is normalized to the same unexecuted query internally:</p>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">inspect_grouping</span>(reader, <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store))</span></code></pre></div>
+<p>For a nesting verb, collect the reader or query directly: an Arrow table still cannot carry the list-column result. Collection changes <code>.check_margin_label</code>’s default from <code>FALSE</code> to <code>TRUE</code>, so choose that policy explicitly on the re-run. A <code>Scanner</code> is not a dplyr input either: choose <code>$ToTable()</code> or <code>$ToRecordBatchReader()</code> first. Neither are <code>Scalar</code>, <code>Array</code>, <code>ChunkedArray</code>, <code>Schema</code>, <code>Field</code>, <code>DataType</code>, or other non-tabular Arrow objects. Convert those to a data frame or lazy dplyr table appropriate to the data they represent.</p>
+<h2 data-number="13" id="practical-rules-for-remote-analysis"><span class="header-section-number">13</span> Practical rules for remote analysis</h2>
+<ul>
+<li><p>Build the complete lazy pipeline before calling <code>collect()</code>.</p></li>
+<li><p>Use <code>show_query()</code> to confirm native <code>GROUPING SETS</code> or fallback <code>UNION ALL</code>.</p></li>
+<li><p>Use <code>.by</code> for columns that remain fixed in every grouping level.</p></li>
+<li><p>Keep <code>grouping_bit()</code> or <code>grouping_id()</code> when source missing values or the literal label <code>&quot;Total&quot;</code> can occur in the data.</p></li>
+<li><p>Lazy results have no guaranteed order unless the query explicitly requests one. Ask for a Margin order with <code>.sort</code>, or call <code>arrange()</code> for any other presentation order. A later <code>mutate()</code>, join, or aggregate drops a Margin order, so <code>collect()</code> first or <code>arrange()</code> last; see <em>Execute in DuckDB</em> above.</p></li>
+<li><p>Lazy inputs default to <code>.check_margin_label = FALSE</code>; see <em><code>.check_margin_label</code> on lazy inputs</em> above.</p></li>
+<li><p>A contextual share may need <code>.check_share_source = FALSE</code>; see <em>Parent shares use a staged lazy query</em> above.</p></li>
+<li><p>A portable <code>UNION ALL</code> query can repeat the input’s lazy pipeline in every branch; see <em>Portable fallback SQL</em> above. Where it does, <code>compute()</code> a filtered or joined input, or pre-aggregate it to the finest grouping set, before the Margin verb. The branches then read that one table, and the collected result is the same.</p></li>
+</ul>
+
+
+
+
+
+</body></html>

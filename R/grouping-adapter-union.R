@@ -1,0 +1,1608 @@
+# The portable adapter: the `UNION ALL` composition every branch list ends in,
+# the one place the package combines branches, and -- because it is also the one
+# place the caller's own summary expressions are handed to a backend once per
+# grouping set -- where a backend that would absorb one is refused (ADR 0025).
+#
+# `Reduce(dplyr::union_all, branches)` is
+# quadratic in the number of branches (#111): on an eager backend each step
+# re-copies the accumulated frame, and on a lazy one dbplyr re-aligns every
+# branch already folded in against the branch being added. The count is 2^n for
+# a cube over n dimensions, so a ten-dimension cube folds 1024 branches, and the
+# local backend has no `native_grouping_sets` capability, so it always folds.
+#
+# There is no single linear substitution, because a branch list is eager or
+# lazy depending on the input the verb was handed, and only the eager one can
+# be combined in one call. The two paths below are therefore chosen from the
+# branches rather than from the operation's backend: what is being combined is
+# what decides, and `build_lazy_parent_mapping()` in `R/share.R` reaches this
+# from every backend despite its name.
+combine_margin_branches <- function(branches, preserve_labels = FALSE) {
+  # An invariant, not a Package condition (ADR-0015): a plan holds at least one
+  # grouping set, and the share module gates its own call on a non-empty
+  # mapping list. `Reduce()` answered `NULL` here, which is not a result any
+  # caller could use.
+  stopifnot(is.list(branches), length(branches) > 0L)
+
+  if (length(branches) == 1L) {
+    return(branches[[1L]])
+  }
+  if (is.data.frame(branches[[1L]])) {
+    return(bind_margin_branches(branches))
+  }
+  union_margin_branches(branches, preserve_labels = preserve_labels)
+}
+
+# Isolate each dtplyr Margin branch when it executes, even when a row filter
+# returns its source by reference. Preparation has already refused Mutable
+# steps (ADR 0029); building this step reads no rows (ADR 0020).
+dtplyr_margin_input <- function(.data, backend) {
+  if (!identical(backend$kind, "dtplyr")) {
+    return(.data)
+  }
+  dtplyr_deferred_copy(isolate_dtplyr_cached_inputs(.data))
+}
+
+# Build a lazy copy of an admitted immutable dtplyr step. step_call() requires
+# a string, but dt_call() preserves a computed head in the stored field.
+dtplyr_deferred_copy <- function(step) {
+  step_call <- utils::getFromNamespace("step_call", "dtplyr")
+  step <- step_call(step, "copy")
+  # Bind the generated namespace operator without changing authored calls.
+  step[["fun"]] <- rlang::call2(
+    base::`::`, rlang::sym("data.table"), rlang::sym("copy")
+  )
+  step
+}
+
+# Bind the prepared dtplyr source once per execution and give each expansion
+# branch a writable copy. dtplyr evaluates locals in a fresh environment at
+# execution, after the existing cached inputs have been assigned (ADR 0020).
+dtplyr_expand_shared_input <- function(step) {
+  dt_call <- utils::getFromNamespace("dt_call", "dtplyr")
+  dt_sources <- utils::getFromNamespace("dt_sources", "dtplyr")
+  step_locals <- utils::getFromNamespace("step_locals", "dtplyr")
+  unique_name <- utils::getFromNamespace("unique_name", "dtplyr")
+  name <- new_margin_internal_names(
+    1L, c(names(dt_sources(step)), names(step[["locals"]])),
+    prefix = paste0(".marginplyr_source", unique_name(), "_")
+  )
+  source <- step_locals(step, stats::setNames(list(dt_call(step)), name), name)
+  dtplyr_deferred_copy(source)
+}
+
+# Isolate each cached-table reference in an admitted immutable dtplyr graph.
+# Saved cache bindings are rebuilt from the isolated parents so later caches
+# retain the same protection. This constructs deferred steps without row work.
+isolate_dtplyr_cached_inputs <- function(step) {
+  for (field in dtplyr_step_input_fields(step)) {
+    step[[field]] <- isolate_dtplyr_cached_inputs(step[[field]])
+    step[["locals"]] <- utils::modifyList(
+      step[["locals"]], step[[field]][["locals"]]
+    )
+  }
+  if (inherits(step, "dtplyr_step_assign")) {
+    dt_call <- utils::getFromNamespace("dt_call", "dtplyr")
+    step[["locals"]][[step[["name"]]]] <- dt_call(step[["parent"]])
+    # Copy before a downstream setnames()/setorder() can write to the alias.
+    return(dtplyr_deferred_copy(step))
+  }
+  step
+}
+
+# Preserve a prepared SQLite input as one relation before anchors and branches
+# reuse it. Compound operands cannot carry an outer LIMIT or ORDER BY. Keep
+# those clauses inside the rendered input, and retain its window-order metadata.
+# The caller supplies known column names so creating the relation reads nothing
+# (ADR 0020).
+sqlite_margin_input <- function(.data, backend, data_vars) {
+  if (!identical(backend$kind, "sql") ||
+        !inherits(dbplyr::remote_con(.data), "SQLiteConnection") ||
+        (is.null(.data$lazy_query$limit) &&
+           length(.data$lazy_query$order_by) == 0L)) {
+    return(.data)
+  }
+  sql_margin_input_relation(.data, backend, data_vars)
+}
+
+# Render a SQL input with only its known public columns, retaining window-order
+# metadata and keeping SQLite Boolean-word aliases outside opaque SQL. The
+# enclosing SELECT keeps selection clauses inside each compound operand.
+sql_margin_input_relation <- function(.data, backend, data_vars) {
+  input_order <- dbplyr::op_sort(.data)
+  input_anchor <- sql_margin_source_anchor(.data)
+  # Keep Boolean-word names out of the opaque input SQL (#826).
+  con <- dbplyr::remote_con(.data)
+  boolean_columns <- if (inherits(con, "SQLiteConnection")) {
+    sqlite_boolean_columns(data_vars)
+  } else {
+    character()
+  }
+  private_names <- new_margin_internal_names(
+    length(boolean_columns), data_vars, prefix = "..marginplyr_input_",
+    backend = backend
+  )
+  if (length(boolean_columns) > 0L) {
+    if (inherits(.data, "marginplyr_sqlite_typed_result") &&
+          sqlite_typed_result_direct(.data)) {
+      # The companion already isolates source aliases; keep its output names
+      # private before SQLite can lose Boolean-word aliases in a subquery.
+      .data <- sqlite_boolean_query(
+        attr(.data, "marginplyr_typed_union"), source = NULL,
+        aliases = stats::setNames(private_names, boolean_columns),
+        public = FALSE
+      )
+    } else {
+      .data <- sqlite_boolean_input_relation(
+        .data, stats::setNames(private_names, boolean_columns)
+      )
+    }
+    data_vars[match(boolean_columns, data_vars)] <- private_names
+    if (".env" %in% data_vars) {
+      .data <- sql_quote_generated_columns(.data)
+    }
+  }
+  if (inherits(backend$dialect, "sql_dialect_mssql") &&
+        is.null(.data$lazy_query$limit)) {
+    # SQL Server forbids an unbounded ORDER BY inside a derived table (#994).
+    # Its window ordering is retained separately in input_order.
+    .data$lazy_query$order_by <- NULL
+  }
+  input_sql <- dbplyr::sql_render(.data)
+  input_sql <- dbplyr::sql_query_select(
+    con, dbplyr::escape(dbplyr::ident(data_vars), con = con),
+    dbplyr::sql_query_wrap(con, input_sql)
+  )
+  relation <- dplyr::tbl(con, input_sql, vars = data_vars)
+  if (length(boolean_columns) > 0L) {
+    source <- relation$lazy_query
+    relation <- dplyr::rename(
+      relation, dplyr::all_of(stats::setNames(private_names, boolean_columns))
+    )
+    if (".env" %in% data_vars) {
+      # Restoring Boolean names creates another projection before finalization.
+      relation <- sql_quote_generated_columns(relation)
+    }
+    attr(relation, "marginplyr_boolean_input_query") <- source
+  }
+  relation <- restore_input_window_order(relation, input_order)
+  if (!is.null(input_anchor)) {
+    attr(relation, "marginplyr_input_anchor") <- list(
+      query = relation$lazy_query, anchor = input_anchor
+    )
+  }
+  relation
+}
+
+# Recover a direct SQLite result's zero-row public type anchor across input
+# enclosure. A changed lazy query no longer owns that anchor (ADR 0031).
+sql_margin_source_anchor <- function(.data) {
+  if (inherits(.data, "marginplyr_sqlite_typed_result") &&
+        sqlite_typed_result_direct(.data)) {
+    anchor <- attr(.data, "marginplyr_public_anchor")
+    aliases <- attr(.data, "marginplyr_boolean_aliases")
+    if (length(aliases) > 0L) {
+      anchor <- dplyr::rename(anchor, dplyr::all_of(aliases))
+    }
+    attr(anchor, "marginplyr_declared_types") <-
+      attr(.data, "marginplyr_declared_types")
+    attr(anchor, "marginplyr_collect_errors") <-
+      attr(.data, "marginplyr_anchor_collect_errors")
+    return(anchor)
+  }
+  input <- attr(.data, "marginplyr_input_anchor")
+  if (!is.null(input) && identical(.data$lazy_query, input$query)) {
+    return(input$anchor)
+  }
+  NULL
+}
+
+# A generic SQL backend has no schema-only prototype. SQLite consequently
+# reports a compound column of all SQL NULLs as logical when the omitted branch
+# is first, even if another branch passes a character dimension through. A
+# zero-row anchor keeps each carried source column in the first SELECT without
+# reading it. Declared output columns use a top-level SQL cast so SQLite
+# assigns their types when `compute()` creates an empty table. Source displays
+# are dimensions the arms carry as text under a display label; they cast the
+# source reference to text, which keeps its SQLite collation and gives a server
+# that types a set operation strictly one type across the arms (#1586).
+# The query executes only when the caller collects or computes the result
+# (ADR 0020).
+sql_margin_type_anchor <- function(.data, branch, source_columns,
+                                   declared_types = character(),
+                                   source_displays = character()) {
+  .data <- sql_margin_source_anchor(.data) %||% .data
+  if (inherits(.data$lazy_query, "lazy_select_query")) {
+    # The anchor is the first compound operand, which cannot carry an ORDER BY
+    # or row limit, and over zero rows neither changes a column (#1643).
+    .data$lazy_query$limit <- NULL
+    .data$lazy_query$order_by <- NULL
+  }
+  branch_columns <- get_col_names(branch, dplyr::everything())
+  source_columns <- intersect(
+    setdiff(source_columns, names(declared_types)), branch_columns
+  )
+  aliases <- character()
+  if (inherits(dbplyr::remote_con(.data), "SQLiteConnection")) {
+    aliases <- sqlite_boolean_query_aliases(.data)
+    aliases <- aliases[intersect(names(aliases), margin_col_names(.data))]
+    if (length(aliases) > 0L) {
+      .data <- sqlite_boolean_input_relation(.data, aliases)
+    }
+  }
+  sql_types <- c(integer = "INTEGER", double = "REAL",
+                 character = "TEXT")
+  projections <- stats::setNames(lapply(branch_columns, function(name) {
+    if (name %in% source_columns) {
+      column <- sqlite_boolean_names(name, aliases)
+      if (name %in% source_displays) {
+        return(rlang::expr(as.character(!!dbplyr::ident(column))))
+      }
+      return(rlang::sym(column))
+    }
+    if (name %in% names(declared_types)) {
+      return(dbplyr::sql(paste0(
+        "CAST(NULL AS ", sql_types[[declared_types[[name]]]], ")"
+      )))
+    }
+    NA
+  }), branch_columns)
+  dplyr::transmute(dplyr::filter(.data, FALSE), !!!projections)
+}
+
+# Combine eager branches with the same columns in one pass, preserving their
+# names. Class and attributes remain delegated to vctrs (ADR 0016).
+# The column check retains `union_all()`'s strictness: filling a missing column
+# would hide a defect in the branch builders.
+bind_margin_branches <- function(branches) {
+  check_branch_columns(branches)
+  labels <- combine_margin_column_labels(branches)
+  template <- branches[[1L]]
+  public_names <- names(branches[[1L]])
+  private_names <- paste0(
+    "marginplyr_column_", seq_along(public_names), recycle0 = TRUE
+  )
+  branches <- lapply(branches, function(branch) {
+    columns <- names(branch)
+    if (anyDuplicated(columns) || !all(nzchar(columns))) {
+      vctrs::vec_as_names(columns, repair = "check_unique")
+    }
+    # Protect exact public names, including triple-dot suffixes (#784), while
+    # leaving vector-internal name repair to ordinary vctrs combination.
+    rename_margin_branch_columns(branch, public_names, private_names)
+  })
+  result <- withCallingHandlers(
+    vctrs::vec_rbind(!!!branches),
+    vctrs_error_incompatible_type = function(cnd) {
+      stop(restore_margin_combine_args(cnd, private_names, public_names))
+    }
+  )
+  result <- rename_margin_branch_columns(result, private_names, public_names)
+  if (standard_margin_frame(template)) {
+    # Native union_all restores dataset metadata after its vector binding.
+    result <- dplyr::dplyr_reconstruct(result, template)
+  }
+  restore_margin_variable_labels(result, labels)
+}
+
+# Restate a vctrs combination refusal in the caller's column names. vctrs
+# writes each argument as `..<branch>$<column>` into `x_arg`, `y_arg` and the
+# already-formatted message, so the private top-level name is replaced in all
+# three; the condition is otherwise re-signalled as raised.
+restore_margin_combine_args <- function(cnd, private_names, public_names) {
+  restore <- function(arg) {
+    if (!is.character(arg) || length(arg) != 1L) {
+      return(arg)
+    }
+    parts <- regmatches(
+      arg, regexec("^(\\.\\.[0-9]+\\$)([^$]+)(.*)$", arg)
+    )[[1L]]
+    index <- match(parts[3L], private_names)
+    if (is.na(index)) {
+      return(arg)
+    }
+    paste0(parts[2L], public_names[[index]], parts[4L])
+  }
+  for (field in c("x_arg", "y_arg")) {
+    private <- cnd[[field]]
+    public <- restore(private)
+    if (!identical(private, public)) {
+      cnd$message <- gsub(
+        paste0("`", private, "`"), paste0("`", public, "`"),
+        cnd$message, fixed = TRUE
+      )
+      cnd[[field]] <- public
+    }
+  }
+  cnd
+}
+
+# Rename a branch's known columns through dplyr so subclass metadata follows.
+# Dot-dot names and sf branches with multiple geometries use a column frame.
+rename_margin_branch_columns <- function(data, from, to) {
+  # rename.sf() can index past the attribute-geometry relation when the frame
+  # has more than one geometry column.
+  if (any(margin_dot_dot_names(c(from, to))) ||
+        (inherits(data, "sf") &&
+           sum(vapply(data, inherits, logical(1), "sfc")) > 1L)) {
+    return(rlang::set_names(
+      margin_column_source(data), to[match(names(data), from)]
+    ))
+  }
+  dplyr::rename(data, !!!stats::setNames(from, to))
+}
+
+# `names()` rather than `get_col_names()`: this runs on data frames only, where
+# it is exact and costs nothing per branch. Column *order* is not checked,
+# because `union_all()` accepts a reordered branch and matches by name.
+check_branch_columns <- function(branches) {
+  expected <- names(branches[[1L]])
+  for (i in seq_along(branches)[-1L]) {
+    actual <- names(branches[[i]])
+    if (length(actual) == length(expected) && setequal(actual, expected)) {
+      next
+    }
+    # Branch, not grouping-set branch: the share module's denominator mappings
+    # are combined here too, and they are one per set that has a coarser one
+    # rather than one per set.
+    stop(
+      "Union branch ", i, " does not have the columns of branch 1.\n",
+      "Only in branch ", i, ": ",
+      toString(setdiff(actual, expected)), "\n",
+      "Only in branch 1: ",
+      toString(setdiff(expected, actual)),
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
+# Compare eager summary schemas before union. Differences attributable to
+# unnamed frame fields are reported first; any other output one set produced
+# and another did not is a summary the caller made absent there. Grouping keys
+# and the placeholder are already excluded, so every output is the caller's.
+# `summaries` is what `new_summary_arguments()` built for the branches.
+check_eager_summary_fields <- function(schemas, call, summaries) {
+  first <- schemas[[1L]]
+  for (schema in schemas[-1L]) {
+    fields <- union(
+      intersect(setdiff(first$outputs, schema$outputs), first$fields),
+      intersect(setdiff(schema$outputs, first$outputs), schema$fields)
+    )
+    if (length(fields) == 0L) {
+      next
+    }
+    abort_marginplyr(c(
+      paste0(
+        "Unnamed frame summaries must produce consistent field names ",
+        "across grouping sets."
+      ),
+      i = "Differing fields include {.var {fields}}.",
+      i = "Use consistent fields or give the summary a name to pack it."
+    ), call = call)
+  }
+  for (schema in schemas[-1L]) {
+    absent <- union(
+      setdiff(first$outputs, schema$outputs),
+      setdiff(schema$outputs, first$outputs)
+    )
+    if (length(absent) == 0L) {
+      next
+    }
+    absent <- absent_summary_labels(absent, summaries)
+    abort_marginplyr(c(
+      paste0(
+        "{cli::qty(length(absent))}Summar{?y/ies} {.var {absent}} must be ",
+        "present in every grouping set."
+      ),
+      i = paste0(
+        "Return a typed missing value such as {.code NA_real_} in place of ",
+        "{.code NULL}."
+      )
+    ), call = call)
+  }
+  invisible(NULL)
+}
+
+# The summaries the caller wrote that produced the `absent` outputs, given
+# what `new_summary_arguments()` built. A named summary and an unnamed scalar
+# are their output's name, which is how the caller reads what they wrote. An
+# output neither accounts for is a column an unnamed `across()` expanded to:
+# with exactly one such call that call is the summary, and with several the
+# expanded names are the most that identifies them.
+absent_summary_labels <- function(absent, summaries) {
+  dots <- summaries$dots
+  named <- nzchar(rlang::names2(dots))
+  across <- !named & vapply(dots, function(dot) {
+    is_across_call(rlang::quo_get_expr(dot))
+  }, logical(1))
+  written <- ifelse(
+    named, rlang::names2(dots), summaries$frame_state$auto_names
+  )[!across]
+  if (all(absent %in% written) || sum(across) != 1L) {
+    return(absent)
+  }
+  c(intersect(absent, written), summaries$labels[across])
+}
+
+# A lazy branch list has to be combined two at a time, since no backend here
+# exposes an n-ary `union_all()`. Pairing adjacent branches and halving makes
+# the work O(n log n) rather than quadratic and, just as importantly, bounds the
+# nesting depth logarithmically: dtplyr builds one step object per pair, and
+# collecting a left fold of 512 branches -- a cube over nine dimensions --
+# exhausts the C stack.
+#
+# Re-associating is safe because `UNION ALL` concatenates, so the row sequence
+# is the same however the pairs are bracketed. SQLite retains SELECT
+# boundaries around compound operands. Other SQL backends let dbplyr flatten
+# unions into one compound query.
+union_margin_branches <- function(branches, preserve_labels = FALSE) {
+  sqlite <- inherits(branches[[1L]], "tbl_lazy") &&
+    inherits(dbplyr::remote_con(branches[[1L]]), "SQLiteConnection")
+  if (sqlite) {
+    # Keep a first-branch type anchor outermost (ADR 0031).
+    first <- branches[[1L]]
+    branches <- branches[-1L]
+  }
+  while (length(branches) > 1L) {
+    if (sqlite) {
+      branches <- lapply(branches, sqlite_union_operand)
+    }
+    n <- length(branches)
+    pairs <- lapply(
+      seq_len(n %/% 2L),
+      function(i) {
+        branch <- dplyr::union_all(branches[[2L * i - 1L]], branches[[2L * i]])
+        if (preserve_labels && inherits(branch, "dtplyr_step")) {
+          class(branch) <- c("marginplyr_label_union", class(branch))
+        }
+        branch
+      }
+    )
+    branches <- if (n %% 2L == 1L) c(pairs, branches[n]) else pairs
+  }
+  if (sqlite) {
+    return(dplyr::union_all(
+      sqlite_union_operand(first), sqlite_union_operand(branches[[1L]])
+    ))
+  }
+  result <- branches[[1L]]
+  if (preserve_labels && inherits(result, "dtplyr_step")) {
+    result[["marginplyr_final_union"]] <- TRUE
+
+  }
+  result
+}
+
+# Make a lazy SQLite branch a single SELECT operand without reading it.
+# A compound needs a SELECT boundary to prevent dbplyr from flattening it.
+sqlite_union_operand <- function(branch) {
+  if (inherits(branch$lazy_query, "lazy_union_query")) {
+    dplyr::filter(branch, TRUE)
+  } else {
+    branch
+  }
+}
+
+# Arrow's absorption marker, matched without regard to case for the warning
+# phrasings before and after Arrow 17.0.0 (ADR 0025). Kept as a function so the
+# local-result guard can be exercised with a missed marker.
+absorbing_warning_marker <- function() {
+  "pulling data into R"
+}
+
+# Recognise an absorption while its warning is being signalled. The input,
+# marker, and signalling origin must all belong to Arrow; caller text alone
+# does not establish absorption (ADR 0025).
+is_absorbing_backend_warning <- function(cnd, .data) {
+  if (!inherits(.data, arrow_input_classes())) {
+    return(FALSE)
+  }
+  text <- conditionMessage(cnd)
+  is.character(text) &&
+    length(text) == 1L &&
+    grepl(absorbing_warning_marker(), text, ignore.case = TRUE) &&
+    warning_from_arrow()
+}
+
+# Identify the namespace that called the active warning emitter, without
+# loading Arrow or inspecting data. Called synchronously from a warning handler.
+warning_from_arrow <- function() {
+  parents <- sys.parents()
+  for (frame in rev(seq_along(parents))) {
+    emitter <- sys.function(frame)
+    if (!identical(emitter, base::warning) &&
+          !identical(emitter, rlang::warn)) {
+      next
+    }
+    origin <- parents[[frame]]
+    # rlang::warn() delegates signalling to base::warning(). Follow that
+    # emitter chain, not older Arrow frames still evaluating caller code.
+    while (origin > 0L &&
+             (identical(sys.function(origin), base::warning) ||
+                identical(sys.function(origin), rlang::warn))) {
+      origin <- parents[[origin]]
+    }
+    if (origin == 0L) {
+      return(FALSE)
+    }
+    env <- environment(sys.function(origin))
+    return(isNamespace(env) && getNamespaceName(env) == "arrow")
+  }
+  FALSE
+}
+
+# The label Arrow writes an absorbed expression by, reproduced so that the
+# expression marginplyr handed it can be recognised in the warning it rendered.
+# Arrow deparses the expression, keeps the first line, and marks a longer one
+# with a trailing ellipsis -- which is neither `rlang::as_label()` nor a whole
+# `deparse()`.
+#
+# The convention is reproduced rather than the internal called, which is ADR
+# 0022's rule and its reason: an internal that changed would disagree silently,
+# while a convention that changed stops matching, and a label that matches
+# nothing is what sends the refusal to name every summary argument instead of
+# one. That degradation is the same one ADR 0022 accepts for a span it cannot
+# place.
+absorbed_expression_label <- function(expr) {
+  lines <- deparse(expr)
+  if (length(lines) > 1L) paste0(lines[[1L]], "...") else lines[[1L]]
+}
+
+# The label Arrow blamed, read off the line its warning opens with. `NA` where
+# the warning does not open with one, which is not a hypothetical: the phrasing
+# through Arrow 16.0.0 named the offending expression inside a sentence rather
+# than on a line of its own, so every version below 17.0.0 takes the degradation
+# below rather than placing the blame on one argument.
+#
+# `[1L]` and not `[[1L]]`, which is what lets a message holding no lines at all
+# take that same route rather than a guard of its own: `character(0)[1L]` is
+# `NA_character_`, and the pattern matches that no better than it matches a
+# sentence. A guard would have been a branch nothing reaches, the handler being
+# unable to deliver an empty message -- it matches no marker -- and a branch
+# nothing executes is one nothing asserts.
+absorbing_warning_label <- function(cnd) {
+  first <- strsplit(conditionMessage(cnd), "\n", fixed = TRUE)[[1L]][1L]
+  matched <- regmatches(first, regexec("^In (.*): *$", first))[[1L]]
+  if (length(matched) == 2L) matched[[2L]] else NA_character_
+}
+
+# Which summaries the refusal names, spelled as the caller spelled them (ADR
+# 0024). Arrow blames one expression at a time, so a warning it can be placed
+# from names one argument; a warning it cannot names them all, which is also
+# what the backstop below has to do, having no warning to read. Each of
+# `dots` is a quosure, as every summary argument is from its capture at the
+# public verb on (ADR 0007).
+absorbed_summary_labels <- function(cnd, dots, caller_labels) {
+  # The same invariant `branch_argument_map()` opens with, for the same reason
+  # (ADR-0015): the pair is parallel, and a misaligned one would quote one
+  # argument's expression under another argument's name -- which is the ADR
+  # 0024 failure this plumbing exists to prevent, arriving silently.
+  stopifnot(length(dots) == length(caller_labels))
+
+  blamed <- absorbing_warning_label(cnd)
+  if (is.na(blamed) || length(dots) == 0L) {
+    return(caller_labels)
+  }
+  # Not `summary_argument_labels()`, which spells `name = expr` with
+  # `rlang::as_label()`. What has to be recognised here is Arrow's spelling of
+  # the expression alone, and the two conventions disagree in exactly the
+  # places ADR 0022 records.
+  labels <- vapply(
+    dots,
+    function(dot) {
+      absorbed_expression_label(rlang::quo_get_expr(dot))
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+  matched <- which(labels == blamed)
+  if (length(matched) == 1L) caller_labels[matched] else caller_labels
+}
+
+# The refusal an Absorbing backend earns, and the reason ADR 0025 chose it over
+# letting the backend absorb. Both rewrites are given because the second is the
+# whole of what refusing buys the caller: an absorbed summary reads every
+# column of the input, including the ones it does not use, and a caller who is
+# told can read fewer. A caller who is not told cannot.
+#
+# The summaries arrive alone in an `i` bullet, per ADR 0023's condition 2: how
+# many of them there are is the caller's decision, since a warning Arrow's
+# older phrasing cannot be placed from names every summary argument rather than
+# one. `cli::qty()` is what carries the count across the split, the refusal
+# left behind inflecting both its noun and its pronoun with the vector gone
+# from the line they sit in -- the same shape as `grouping_helper_vars()`.
+abort_absorbed_summary <- function(labels) {
+  abort_marginplyr(c(
+    paste0(
+      "{cli::qty(length(labels))}Arrow cannot evaluate {?this summary/these ",
+      "summaries}, so Arrow would read the whole input to compute {?it/them}:"
+    ),
+    i = "{.code {labels}}.",
+    i = paste0(
+      "Collect the Arrow input first, then call ",
+      "{.fun summarize_with_margins}."
+    ),
+    i = paste0(
+      "Collection changes the default of {.arg .check_margin_label} from ",
+      "{.code FALSE} to {.code TRUE}; set it explicitly when ",
+      "re-running this call."
+    ),
+    i = paste0(
+      "Select the columns you need before collecting. Arrow reads every ",
+      "column of the input, including the ones a summary does not use."
+    )
+  ))
+}
+
+# The caller's expressions are spliced into the `summarize()` call rather than
+# forwarded through `...`, which is the shape `grouping-adapter-native.R`
+# already uses. Arrow recovers the originating call from its own frame with
+# `match.call()`, and a `...`-forwarding wrapper is the one shape it cannot be
+# recovered from: the lookup falls through to `base::call`, and subsetting an
+# object of type `"special"` raises an untyped error where the backend's own
+# answer belonged (#254).
+#
+# `caller_labels` is `new_summary_arguments()`'s, parallel to `dots`, and is
+# what makes the refusal name what the caller wrote rather than what the branch
+# rewrote. It is required rather than defaulted: the branch's own dots are the
+# rewritten ones, so a default computed from them would answer with a spelling
+# ADR 0024 forbids, silently, at whichever call site forgot to pass the labels.
+#
+# Two things can raise the refusal and they fail in opposite directions, which
+# is why both are here. The handler reads Arrow's warning, which is raised
+# before the collect, so nothing is read; if the marker ever stops matching it
+# does not fire at all. The guard reads the result's class, which cannot stop
+# matching, but only after the branch has run. Between them the contract holds
+# whichever way Arrow moves: the handler is what keeps the read from happening,
+# and the guard is what keeps an absorbed result from ever being returned --
+# bounded at one branch, because a Margin operation evaluates the caller's
+# expression once per grouping set and this stops at the first.
+#
+# Over an Arrow input the guard raises the refusal rather than an internal
+# invariant, and its second arm inverts that for every other lazy backend.
+# Which way each falls is on the guard itself, and ADR 0025 records both. The
+# maintainer's signal is `test-query-policy.R`, which fails when a read
+# happens at all.
+#
+# `placeholder_name` names one aggregate column the branch summarizes for
+# itself. `summarize_margin_union()` decides when it is needed and drops it
+# after the result columns are in place.
+summarize_margin_branch <- function(.data,
+                                    ...,
+                                    .by,
+                                    caller_labels,
+                                    placeholder_name = NULL,
+                                    native_share_outputs = character()) {
+  dots <- rlang::enquos(...)
+
+  # The placeholder joins what dplyr is handed and not `dots`, which stays the
+  # caller's: the handler below places a blamed expression in it by position,
+  # and a column the caller did not write has no label to be blamed under.
+  summarize_dots <- dots
+  if (!is.null(placeholder_name)) {
+    summarize_dots[[placeholder_name]] <- rlang::quo(dplyr::n())
+  }
+
+  # Outputs matching all or part of `.data` must reach dynamic dots before
+  # backend argument matching. Other calls keep early injection so Arrow can
+  # recover the originating call when reporting an absorbing summary.
+  #
+  # Each quosure is spliced as `!!quosure`, not bare. Capturing a bare quosure
+  # literal walks into it and evaluates an injected `.data[[key]]` subscript in
+  # this frame rather than the quosure's environment; dplyr's own `!!` returns
+  # the quosure whole (ADR 0007, #1665).
+  run_summary <- function() {
+    if (any(names(summarize_dots) %in% c(".", ".d", ".da", ".dat", ".data"))) {
+      return(dplyr::summarize(
+        .data = .data,
+        !!!summarize_dots,
+        .by = dplyr::all_of(.by)
+      ))
+    }
+    unquoted_dots <- lapply(summarize_dots, function(dot) {
+      call("!", call("!", dot))
+    })
+    rlang::inject(dplyr::summarize(
+      .data = .data,
+      !!!unquoted_dots,
+      .by = dplyr::all_of(.by)
+    ))
+  }
+  result <- withCallingHandlers(
+    run_summary(),
+    warning = function(cnd) {
+      if (is_absorbing_backend_warning(cnd, .data)) {
+        abort_absorbed_summary(
+          absorbed_summary_labels(cnd, dots, caller_labels)
+        )
+      }
+    }
+  )
+
+  if (inherits(result, "dtplyr_step")) {
+    result <- protect_dtplyr_share_measure(result)
+    result <- native_margin_scalar_step(result, native_share_outputs)
+  }
+
+  # A lazy input whose branch came back local was read, and both arms of this
+  # are that one fact. Which arm depends on who did the reading, and ADR 0025's
+  # *How the refusal is raised* is authoritative for why each falls where it
+  # does.
+  #
+  # The second arm is also what catches a branch list that is part local and
+  # part lazy, which `combine_margin_branches()` does not: a lazy-first mix is
+  # accepted by `union_all()` and collects to the combined rows.
+  if (!is.data.frame(.data) && is.data.frame(result)) {
+    if (inherits(.data, arrow_input_classes())) {
+      abort_absorbed_summary(caller_labels)
+    }
+    stop(
+      "A lazy input produced a local summary branch, which no backend does.\n",
+      "Branch class: ",
+      toString(class(result)),
+      call. = FALSE
+    )
+  }
+  result
+}
+
+# Attach the occurrence identifier. The caller marks a columnless branch on
+# a backend that would create a row by assigning a scalar to it (#184).
+add_grouping_set_id <- function(result,
+                                set_id_name,
+                                set_id,
+                                empty_columnless_branch) {
+  if (is.null(set_id_name)) {
+    return(result)
+  }
+  value <- if (empty_columnless_branch) integer() else as.integer(set_id)
+  # Injected for the same reason as the factor methods: a bare `set_id` here
+  # resolves against the data mask first, so a grouping column of that name
+  # would number every row from its own values instead of the branch's
+  # grouping-set id.
+  margin_safe_column_reads(
+    result,
+    if (inherits(result, "dtplyr_step")) set_id_name else character(),
+    function(source, safe_name) {
+      dplyr::mutate(source, !!safe_name(set_id_name) := !!value)
+    }
+  )
+}
+
+# Redirect dtplyr data reads before calls such as dplyr::n() become engine
+# reads. `keys` maps public names to ungrouped copies of the input columns.
+rewrite_dtplyr_key_read <- function(expr, keys, env, bound = character()) {
+  if (is_name_part(expr) &&
+        rlang::as_name(expr) %in% setdiff(names(keys), bound)) {
+    return(rlang::sym(keys[[rlang::as_name(expr)]]))
+  }
+  if (!rlang::is_call(expr) ||
+        !any(all.names(expr) %in% c(names(keys), ".data"))) {
+    return(expr)
+  }
+  if (rlang::is_call(expr, c("::", ":::"))) {
+    return(expr)
+  }
+  if (rlang::is_quosure(expr)) {
+    env <- rlang::quo_get_env(expr)
+  }
+  if (is_parenthesized(expr)) {
+    expr[[2L]] <- rewrite_dtplyr_key_read(expr[[2L]], keys, env, bound)
+    return(expr)
+  }
+  if (rlang::is_call(expr, c("$", "@", "[["), n = 2L)) {
+    if (rlang::is_symbol(expr[[2L]], ".env")) {
+      return(expr)
+    }
+    if (rlang::is_call(expr, c("$", "[[")) &&
+          rlang::is_symbol(expr[[2L]], ".data") && !".data" %in% bound) {
+      if (rlang::is_call(expr, "[[") && !rlang::is_string(expr[[3L]])) {
+        # dtplyr evaluates the index in its quosure environment. Map the
+        # resulting name there, leaving that evaluation to dtplyr.
+        expr[[3L]] <- rlang::call2(dtplyr_summary_key_alias, expr[[3L]], keys)
+        return(expr)
+      }
+      name <- rlang::as_name(expr[[3L]])
+      if (name %in% names(keys)) {
+        return(rlang::sym(keys[[name]]))
+      }
+      return(expr)
+    }
+    if (rlang::is_call(expr, c("$", "@"))) {
+      expr[[2L]] <- rewrite_dtplyr_key_read(expr[[2L]], keys, env, bound)
+      return(expr)
+    }
+  }
+  if (rlang::is_call(expr, "function")) {
+    bound <- union(bound, names(function_formal_defaults(expr)))
+  }
+  rewrite <- function(part) rewrite_dtplyr_key_read(part, keys, env, bound)
+  if (rlang::is_call(expr, c("<-", "=", "<<-"), n = 2L) &&
+        is_name_part(expr[[2L]])) {
+    expr[[3L]] <- rewrite(expr[[3L]])
+    return(expr)
+  }
+  if (rlang::is_call(expr, "for", n = 3L) && is_name_part(expr[[2L]])) {
+    inner <- static_loop_bound_names(expr, bound, list(env = env))
+    expr[[3L]] <- rewrite(expr[[3L]])
+    expr[[4L]] <- rewrite_dtplyr_key_read(expr[[4L]], keys, env, inner)
+    return(expr)
+  }
+  if (rlang::is_call(expr, "{")) {
+    return(map_call_parts(expr, function(part, index) {
+      rewritten <- rewrite_dtplyr_key_read(part, keys, env, bound)
+      bound <<- static_statement_bound_names(part, bound, list(env = env))
+      rewritten
+    }))
+  }
+  name <- static_call_name(expr)
+  if (any(name %in% c("with", "eval", "evalq")) &&
+        is_known_package_call(expr, name, bound, list(env = env))) {
+    fn <- get(name, envir = baseenv())
+    args <- static_matched_arguments(expr, fn)
+    if (is.null(args)) return(expr)
+    if (identical(name, "with") || "envir" %in% names(args)) {
+      # Keep language evaluated in an independent mask as written. eval()
+      # still evaluates the expression that supplies that language here.
+      outer <- names(args) != "expr" | identical(name, "eval")
+      args[outer] <- lapply(args[outer], rewrite)
+      return(rebuild_static_call(expr, args))
+    }
+  }
+  rewrite_evaluated_call_parts(expr, rewrite)
+}
+
+# Resolve the one name supplied by a dtplyr data pronoun, retaining unmatched
+# names and invalid indexes for dtplyr's usual lookup and diagnostic.
+dtplyr_summary_key_alias <- function(name, keys) {
+  if (rlang::is_string(name) && name %in% names(keys)) keys[[name]] else name
+}
+
+# Retain caller environments and dtplyr's auto-name for each rewritten dot.
+rewrite_dtplyr_key_dots <- function(dots, keys) {
+  output_names <- rlang::names2(dots)
+  for (i in seq_along(dots)) {
+    dot <- dots[[i]]
+    original <- rlang::quo_get_expr(dot)
+    expr <- rewrite_dtplyr_key_read(original, keys, rlang::quo_get_env(dot))
+    if (!identical(expr, original)) {
+      if (!nzchar(output_names[[i]])) {
+        output_names[[i]] <- rlang::as_label(dot)
+      }
+      dots[[i]] <- rlang::quo_set_expr(dot, expr)
+    }
+  }
+  stats::setNames(dots, output_names)
+}
+
+# This is the one function in the package that evaluates the caller's own
+# summary expressions more than once, so it is the one that can report an
+# External condition once per grouping set and in names the caller never wrote:
+# the branches group by the `..marginplyr_key_N` columns allocated below, and
+# dplyr builds every context it attaches out of those. `call` is the Margin
+# verb a Condition context is owed instead of the internal `summarize()` the
+# branch issues; a caller that reaches this directly has none to name and
+# leaves the blamed call alone -- and `new_summary_arguments()` without labels
+# is the same statement about the argument spelling.
+summarize_margin_union <- function(.data,
+                                   summaries,
+                                   plan,
+                                   margin_labels,
+                                   column_info,
+                                   reserved_names,
+                                   backend = grouping_backend(.data),
+                                   set_id_name = NULL,
+                                   set_id_is_internal = FALSE,
+                                   call = NULL,
+                                   input_window_order = list(),
+                                   parent_key_names = character()) {
+  if (identical(backend$kind, "arrow")) {
+    # Source sort keys belong below the private grouping-key projection.
+    # collapse() keeps their relation lazy without inheriting their metadata.
+    .data <- dplyr::collapse(.data)
+  }
+  source_data <- .data
+  # Private dtplyr factor keys cross funion() without factor restoration.
+  # Original codes keep a declared NA level distinct from a missing code.
+  dtplyr_factor_keys <- if (identical(backend$kind, "dtplyr")) {
+    intersect(names(parent_key_names), vapply(
+      column_info$factors, function(info) info$col, character(1)
+    ))
+  } else {
+    character()
+  }
+  dots <- summaries$dots
+  frame_state <- summaries$frame_state
+  group_vars <- unique(c(plan$by, plan$dimensions))
+  key_names <- new_margin_internal_names(
+    length(group_vars),
+    used_names = reserved_names,
+    prefix = "..marginplyr_key_",
+    backend = backend
+  )
+  names(key_names) <- group_vars
+  # The Grand total branch groups by no key, so dplyr exposes these copies as
+  # selectable columns there. Fill the per-operation exclusion before Map.
+  if (is.environment(summaries$selection_state)) {
+    summaries$selection_state$internal_names <- unname(key_names)
+  }
+
+  if (length(group_vars) > 0L) {
+    special_keys <- if (identical(backend$kind, "dtplyr")) {
+      intersect(group_vars, c(".N", ".I", ".SD", ".GRP", ".NGRP"))
+    } else {
+      character()
+    }
+    read_keys <- character()
+    if (length(special_keys) > 0L) {
+      caller_names <- unlist(lapply(dots, all.names), use.names = FALSE)
+      aliases <- rlang::set_names(new_margin_internal_names(
+        length(special_keys), c(reserved_names, caller_names),
+        prefix = "..marginplyr_read_key_"
+      ), special_keys)
+      rewritten <- rewrite_dtplyr_key_dots(dots, aliases)
+      if (!identical(dots, rewritten)) {
+        dots <- rewritten
+        # data.table binds a `by` column to one value within j. Keep an
+        # ungrouped copy for summaries that need all values of that key.
+        read_keys <- aliases
+      }
+    }
+    copies <- c(key_names, read_keys)
+    .data <- margin_safe_column_reads(
+      .data, group_vars,
+      function(source, safe_name) {
+        key_exprs <- lapply(names(copies), function(name) {
+          margin_column_pronoun(safe_name(name))
+        })
+        names(key_exprs) <- unname(copies)
+        dplyr::mutate(source, !!!key_exprs)
+      }
+    )
+    if (length(special_keys) > 0L) {
+      .data <- dplyr::select(.data, -dplyr::all_of(special_keys))
+    }
+  }
+
+  # An unpartitioned empty grouping set needs an aggregate in SQL even when
+  # the caller supplies scalar summaries: otherwise each constant is selected
+  # once per source row, and empty input returns no Grand total row. The same
+  # placeholder keeps a no-summary branch renderable on dbplyr (#428).
+  # `n()` supplies the aggregate and is dropped after the result is built.
+  placeholder_name <- new_margin_internal_names(
+    1L,
+    used_names = c(reserved_names, unname(key_names)),
+    prefix = "..marginplyr_placeholder_",
+    backend = backend
+  )
+
+  conditions <- new_branch_conditions(
+    keys = rlang::set_names(names(key_names), unname(key_names)),
+    call = call
+  )
+  # On exit rather than after the loop, so that the branches that ran before an
+  # error still report what they raised. Withholding a warning and then leaving
+  # by any path but the one that replays it would lose it outright, which no
+  # reading of the contract allows.
+  on.exit(report_branch_warnings(conditions), add = TRUE)
+
+  eager <- is.data.frame(.data)
+  unnamed_dots <- which(
+    !nzchar(rlang::names2(dots)) | !is.na(summaries$assigned_names)
+  )
+  branch_schemas <- if (eager && length(plan$sets) > 1L) {
+    vector("list", length(plan$sets))
+  } else {
+    NULL
+  }
+  tryCatch({
+    branches <- Map(
+      function(grouping_set, set_id) {
+        current_dots <- dots
+        if (set_id > 1L && !is.null(summaries$subsequent_first)) {
+          current_dots[[1L]] <- summaries$subsequent_first
+        }
+        branch_dots <- rewrite_grouping_dots(
+          current_dots,
+          plan = plan,
+          grouping_set = grouping_set,
+          sql = FALSE,
+          mark_outputs = is.environment(summaries$grouping_type_state)
+        )
+        if (eager) {
+          type_states <- vector("list", length(branch_dots))
+          type_states[unnamed_dots] <- lapply(
+            unnamed_dots, function(position) new.env(parent = emptyenv())
+          )
+          alias_state <- if (is.environment(summaries$selection_state) &&
+                               length(frame_state$share_sources) > 0L) {
+            summaries$selection_state
+          } else {
+            NULL
+          }
+          if (!is.null(alias_state)) {
+            alias_state$summary_aliases <- alias_state$initial_aliases
+          }
+          branch_dots <- wrap_local_frame_summaries(
+            branch_dots,
+            group_vars = group_vars,
+            internal_names = c(unname(key_names), unname(parent_key_names)),
+            set_id_name = set_id_name,
+            set_id_is_internal = set_id_is_internal,
+            share_sources = frame_state$share_sources,
+            source_definitions = frame_state$source_definitions,
+            source_reads = frame_state$source_reads,
+            auto_names = frame_state$auto_names,
+            type_states = type_states,
+            alias_state = alias_state
+          )
+          branch_dots <- wrap_assigned_local_summaries(
+            branch_dots,
+            summaries$assigned_names,
+            group_vars = group_vars,
+            internal_names = c(unname(key_names), unname(parent_key_names)),
+            set_id_name = set_id_name,
+            set_id_is_internal = set_id_is_internal,
+            share_sources = frame_state$share_sources,
+            source_definitions = frame_state$source_definitions,
+            type_states = type_states,
+            alias_state = alias_state
+          )
+          branch_dots <- separate_local_across_labels(branch_dots)
+        }
+        needs_placeholder <- length(grouping_set) == 0L &&
+          (length(branch_dots) == 0L || backend$is_sql)
+        placeholder <- if (needs_placeholder) placeholder_name else NULL
+
+        # Only the caller's expressions are wrapped. The checks and the branch
+        # builders below raise Package conditions, which carry their own context
+        # and are never deduplicated.
+        #
+        # The map is built per branch rather than once, because `branch_dots`
+        # is where `grouping_bit()` has become this branch's own constant, and
+        # that is the expression dplyr will quote.
+        if (!is.null(summaries$prepare_first_across)) {
+          summaries$prepare_first_across(grouping_set, set_id, conditions)
+        }
+        result <- with_branch_conditions(
+          summarize_margin_branch(
+            .data = .data,
+            !!!branch_dots,
+            .by = unname(key_names[grouping_set]),
+            caller_labels = summaries$labels,
+            placeholder_name = placeholder,
+            native_share_outputs = summaries$native_share_outputs
+          ),
+          conditions = conditions,
+          restatements = branch_argument_map(branch_dots, summaries$labels)
+        )
+
+        if (length(summaries$sql_share_sources) > 0L) {
+          result$lazy_query$select <- guard_sql_share_projections(
+            result$lazy_query$select, summaries$sql_share_sources,
+            dbplyr::remote_con(result), backend$kind,
+            unname(key_names[grouping_set])
+          )
+        }
+
+        if (is.environment(summaries$grouping_type_state)) {
+          select <- result$lazy_query$select
+          outputs <- select$name[vapply(select$expr, grouping_marked_output,
+                                        logical(1))]
+          previous <- summaries$grouping_type_state$names
+          summaries$grouping_type_state$names <- if (is.null(previous)) {
+            outputs
+          } else {
+            intersect(previous, outputs)
+          }
+          result$lazy_query$select$expr <- lapply(
+            select$expr, strip_grouping_output_markers
+          )
+        }
+
+        # Branch binding drops the token attribute of an empty list marker.
+        if (is.data.frame(.data) &&
+              is.environment(summaries$selection_state) &&
+              !is.null(summaries$selection_state$share_markers)) {
+          check_local_share_markers(
+            result, summaries$selection_state$share_markers
+          )
+        }
+
+        # Without the placeholder: what this asks about is the names the summary
+        # produced, and that column is the adapter's own.
+        output_names <- setdiff(margin_col_names(result), placeholder)
+        check_summary_output_names(
+          output_names,
+          group_vars = group_vars,
+          internal_names = c(
+            unname(key_names[setdiff(group_vars, grouping_set)]),
+            unname(parent_key_names)
+          ),
+          set_id_name = set_id_name,
+          set_id_is_internal = set_id_is_internal
+        )
+        if (!is.null(branch_schemas)) {
+          # Capture summary fields before Margin labels add omitted keys.
+          branch_schemas[[set_id]] <<- list(
+            outputs = setdiff(output_names, unname(key_names[grouping_set])),
+            fields = unlist(lapply(type_states[unnamed_dots], function(state) {
+              if (is.data.frame(state$ptype)) {
+                names(state$ptype)
+              } else {
+                state$unpacked_fields
+              }
+            }), use.names = FALSE)
+          )
+        }
+        if (backend$is_sql) {
+          public_outputs <- setdiff(
+            margin_col_names(result),
+            c(unname(key_names), placeholder)
+          )
+          check_margin_sql_public_names(
+            unique(c(group_vars, public_outputs,
+                     if (!set_id_is_internal) set_id_name)),
+            backend
+          )
+        }
+
+        if (length(grouping_set) > 0L) {
+          rename_pairs <- rlang::set_names(
+            rlang::syms(unname(key_names[grouping_set])),
+            grouping_set
+          )
+          if (is.data.frame(result) &&
+                any(margin_dot_dot_names(c(names(result), grouping_set)))) {
+            # Generic name replacement cannot maintain subclass invariants.
+            # Use a column frame when tidyselect cannot rename these outputs.
+            result <- margin_column_source(result)
+            result_names <- names(result)
+            positions <- match(unname(key_names[grouping_set]), result_names)
+            result_names[positions] <- grouping_set
+            result <- rlang::set_names(result, result_names)
+          } else if (backend$kind %in% c("arrow", "dtplyr") &&
+                       any(margin_dot_dot_names(margin_col_names(result)))) {
+            old <- unname(key_names[grouping_set])
+            values <- stats::setNames(lapply(old, margin_column_pronoun),
+                                      grouping_set)
+            removals <- stats::setNames(rep(list(NULL), length(old)), old)
+            result <- dplyr::mutate(result, !!!values, !!!removals)
+          } else {
+            result <- dplyr::rename(result, !!!rename_pairs)
+          }
+        }
+
+        if (length(parent_key_names) > 0L) {
+          # Included dimensions can still be data.table specials after grouping.
+          result <- margin_safe_column_reads(
+            result, intersect(names(parent_key_names), grouping_set),
+            function(source, safe_name) {
+              original_keys <- lapply(
+                names(parent_key_names),
+                function(dimension) {
+                  key <- if (dimension %in% grouping_set) {
+                    margin_column_pronoun(safe_name(dimension))
+                  } else {
+                    value <- column_info$prototypes[[dimension]]
+                    if (is.null(value)) NA else value
+                  }
+                  if (dimension %in% dtplyr_factor_keys) {
+                    key <- rlang::expr(as.integer(!!key))
+                  }
+                  key
+                }
+              )
+              names(original_keys) <- unname(parent_key_names)
+              dplyr::mutate(source, !!!original_keys)
+            }
+          )
+        }
+
+        result <- label_margin_branch(
+          result,
+          plan = plan,
+          grouping_set = grouping_set,
+          margin_labels = margin_labels,
+          prototypes = column_info$prototypes,
+          factor_info = column_info$factors
+        )
+
+        # The placeholder keeps a column in each summary branch through ID
+        # assignment, so the scalar recycles to the existing groups.
+        result <- add_grouping_set_id(
+          result,
+          set_id_name,
+          set_id,
+          empty_columnless_branch = FALSE
+        )
+
+        # Last, so that the columns the result keeps are all in place before the
+        # branch gives up the only one it had: dropping ahead of the identifier
+        # would hand the same zero-column query to the same `mutate()`.
+        if (is.null(placeholder)) {
+          result
+        } else {
+          # A scalar-only SQL result can otherwise have its unused COUNT(*)
+          # removed by dbplyr when the placeholder is selected away. Reference
+          # it through a visible column without changing that column's value.
+          if (backend$is_sql) {
+            output_names <- setdiff(
+              margin_col_names(result),
+              placeholder
+            )
+            if (length(output_names) > 0L) {
+              output_name <- output_names[[1L]]
+              result <- dplyr::mutate(
+                result,
+                "{output_name}" := dplyr::if_else(
+                  .data[[placeholder]] >= 0L,
+                  .data[[output_name]],
+                  .data[[output_name]]
+                )
+              )
+            }
+          }
+          if (is.data.frame(result)) {
+            dplyr::mutate(result, !!placeholder := NULL)
+          } else {
+            dplyr::select(result, -dplyr::all_of(placeholder))
+          }
+        }
+      },
+      plan$sets,
+      plan$set_ids
+    )
+
+    if (!is.null(branch_schemas)) {
+      check_eager_summary_fields(branch_schemas, call, summaries)
+    }
+
+    if (
+      identical(backend$kind, "sql") &&
+        length(branches) > 1L &&
+        length(group_vars) > 0L
+    ) {
+      # Private Parent keys need the source column's collation in the first
+      # SELECT too; NULL anchors would give their comparisons BINARY semantics.
+      anchor_keys <- stats::setNames(
+        lapply(names(parent_key_names), margin_column_pronoun),
+        unname(parent_key_names)
+      )
+      anchor <- sql_margin_type_anchor(
+        dplyr::mutate(source_data, !!!anchor_keys),
+        branches[[1L]],
+        source_columns = c(group_vars, unname(parent_key_names)),
+        source_displays = labelled_margin_dimensions(margin_labels)
+      )
+      branches <- c(list(anchor), branches)
+    }
+
+    restore_input_window_order(
+      combine_margin_branches(branches, preserve_labels = TRUE),
+      input_window_order
+    )
+  }, interrupt = function(cnd) {
+    conditions$interrupt <- conditions$interrupt %||% cnd
+    NULL
+  })
+}
+
+# Restores the input's usable dbplyr window ordering on a composed relation.
+# ADR 0018's `.sort = "none"` amendment and #493 decide the
+# contract; terms the result cannot name follow the native adapter and vanish.
+restore_input_window_order <- function(result, input_window_order) {
+  if (length(input_window_order) == 0L) {
+    return(result)
+  }
+  result_names <- margin_col_names(result)
+  usable <- Filter(
+    function(term) all(all.vars(term) %in% result_names),
+    input_window_order
+  )
+  if (length(usable) == 0L) {
+    return(result)
+  }
+  # arrange() accepts expressions that window_order() refuses; these terms
+  # already belong to the input, so preserve them without re-validating them.
+  result$lazy_query$order_vars <- usable
+  result
+}
+
+# Decide whether the SQL backend can reuse one evaluation of a shared CTE.
+# RSQLite's dbGetInfo() returns the linked engine version without sending SQL.
+sql_expand_shares_source <- function(con, backend) {
+  identical(backend$kind, "postgres") ||
+    inherits(con, "duckdb_connection") ||
+    (inherits(con, "SQLiteConnection") && !inherits(con, "TestConnection") &&
+       numeric_version(DBI::dbGetInfo(con)$db.version) >= "3.35.0")
+}
+
+# Substitute a statement-local table for an eligible multi-set SQL input.
+# The caller has enclosed the input and recorded any private Boolean aliases.
+sql_expand_shared_source <- function(data, backend) {
+  con <- dbplyr::remote_con(data)
+  columns <- margin_col_names(data)
+  boolean_source <- attr(data, "marginplyr_boolean_input_query")
+  input <- boolean_source %||% data$lazy_query
+  input_columns <- dbplyr::op_vars(input)
+  input_sql <- dbplyr::sql_render(input, con = con)
+  # The CTE name must not shadow any name in the rendered input.
+  input_key <- margin_identifier_key(as.character(input_sql), backend)
+  suffix <- 1L
+  name <- "marginplyr_expand_source_1"
+  while (grepl(name, input_key, fixed = TRUE)) {
+    suffix <- suffix + 1L
+    name <- paste0("marginplyr_expand_source_", suffix)
+  }
+  # DuckDB's connection method looks up bare table names. The CTE exists
+  # only in the result statement, and dbplyr already has its columns.
+  src <- dbplyr::src_dbi(con, auto_disconnect = FALSE)
+  source <- dplyr::tbl(src, name, vars = input_columns)
+  if (!is.null(boolean_source)) {
+    names(input_columns) <- columns
+    source <- dplyr::rename(source, dplyr::all_of(input_columns))
+  }
+  list(
+    source = source,
+    name = dbplyr::escape(dbplyr::ident(name), con = con),
+    sql = input_sql,
+    order = dbplyr::op_sort(data)
+  )
+}
+
+# Bind the statement-local table inside the union's relation. The caller
+# supplies a union whose branches use this exact shared source.
+sql_expand_shared_result <- function(result, shared, backend) {
+  con <- dbplyr::remote_con(result)
+  columns <- margin_col_names(result)
+  boolean <- if (inherits(con, "SQLiteConnection")) {
+    sqlite_boolean_columns(columns)
+  } else {
+    character()
+  }
+  aliases <- stats::setNames(new_margin_internal_names(
+    length(boolean), columns, prefix = "..marginplyr_expand_", backend = backend
+  ), boolean)
+  if (length(aliases) > 0L) {
+    result <- sqlite_boolean_query(result, source = NULL, aliases,
+                                   public = FALSE)
+  }
+  if (any(sql_name_needs_quoting(columns))) {
+    result <- sql_quote_generated_columns(result)
+  }
+  # PostgreSQL materializes multiply referenced CTEs with plain AS, including
+  # versions before the MATERIALIZED keyword was introduced.
+  binding <- if (identical(backend$kind, "postgres")) {
+    " AS "
+  } else {
+    " AS MATERIALIZED "
+  }
+  sql <- dbplyr::sql(paste0(
+    "WITH ", shared$name, binding, "(\n", shared$sql, "\n)\n",
+    dbplyr::sql_render(result)
+  ))
+  # SQLite cannot start a later compound operand with WITH.
+  sql <- dbplyr::sql_query_select(
+    con, dbplyr::sql("*"), dbplyr::sql_query_wrap(con, sql)
+  )
+  relation <- dplyr::tbl(con, sql, vars = margin_col_names(result))
+  if (length(aliases) > 0L) {
+    relation <- dplyr::rename(relation, dplyr::all_of(aliases))
+  }
+  restore_input_window_order(relation, shared$order)
+}
+
+# A reusable Arrow input whose filesystem partition guarantees cannot overwrite
+# later expansion projections. Ordering a private constant retains duplicates
+# and nested payload types without reading rows during construction (ADR 0020).
+isolate_arrow_partitions <- function(.data) {
+  if (!arrow_input_has_source(.data, "FileSystemDataset")) {
+    return(.data)
+  }
+  columns <- margin_col_names(.data)
+  key <- new_margin_internal_names(
+    1L, columns, prefix = "..marginplyr_arrow_boundary_"
+  )
+  source <- dplyr::mutate(.data, !!key := 0L)
+  # Arrow's ordering node drops partition guarantees. Keep its private key
+  # inside the collapsed relation so later branches cannot change its scope.
+  source <- dplyr::arrange(source, !!!rlang::syms(key))
+  dplyr::collapse(dplyr::select(source, dplyr::all_of(columns)))
+}
+
+# Whether a key or one of its packed fields holds an AsIs POSIXlt vector.
+contains_asis_posixlt <- function(x) {
+  if (is.data.frame(x)) {
+    return(any(vapply(x, contains_asis_posixlt, logical(1))))
+  }
+  inherits(x, "AsIs") && inherits(x, "POSIXlt")
+}
+
+# Return the operation's input with local dimensions packed where an omitted
+# branch uses a packed typed-missing row. The operation already holds the plan
+# and column metadata.
+prepare_packed_union_input <- function(operation) {
+  data <- operation$data
+  packed <- operation$column_info$packed
+  if (!identical(operation$backend$kind, "local") || length(packed) == 0L) {
+    return(data)
+  }
+  masks <- operation$plan$grouping_masks[, packed, drop = FALSE]
+  columns <- Filter(function(col) {
+    x <- data[[col]]
+    is_missing_margin_label(operation$margin_labels[[col]]) &&
+      (!is.data.frame(x) || contains_asis_posixlt(x))
+  }, packed[colSums(masks) > 0L])
+  if (length(columns) == 0L) {
+    return(data)
+  }
+
+  # A row slice represents AsIs POSIXlt as a data frame even inside a packed
+  # key, matching the typed-missing prototype. Slice before nesting copies
+  # the key for grouping and .keep so they can cross the branch union.
+  margin_safe_column_reads(data, columns, function(source, safe_name) {
+    aliases <- vapply(columns, safe_name, character(1), USE.NAMES = FALSE)
+    rows <- seq_len(nrow(source))
+    values <- lapply(aliases, function(col) {
+      vctrs::vec_slice(source[[col]], rows)
+    })
+    names(values) <- aliases
+    dplyr::mutate(source, !!!values)
+  })
+}
+
+# `backend` is the operation's own, and it sits among the required arguments
+# rather than after the optional one so that no positional call can reach a
+# different arrangement than the two callers write.
+# Nesting supplies typed `identity_cols` and the missing values to write for
+# dimensions omitted from a branch; other Margin verbs leave them empty.
+expand_margin_union <- function(.data,
+                                plan,
+                                margin_labels,
+                                column_info,
+                                backend,
+                                set_id_name = NULL,
+                                identity_cols = character(),
+                                identity_missing = list()) {
+  public_id <- set_id_name
+  arrow_source <- NULL
+  shared <- NULL
+  if (backend$is_sql) {
+    .data <- sql_margin_input_relation(
+      .data, backend, margin_col_names(.data)
+    )
+    if (length(plan$sets) > 1L &&
+          sql_expand_shares_source(dbplyr::remote_con(.data), backend)) {
+      shared <- sql_expand_shared_source(.data, backend)
+      .data <- shared$source
+    }
+  }
+  if (identical(backend$kind, "arrow")) {
+    source_names <- arrow_source_names(.data)
+    if (!is.null(set_id_name) && (
+      margin_dot_dot_names(set_id_name) || set_id_name %in% source_names
+    )) {
+      # Stage identifiers across the union's partition recovery and the
+      # dimension rename's tidyselect validation of supported dot-dot names.
+      set_id_name <- new_margin_internal_names(
+        1L, c(source_names, set_id_name), prefix = "..marginplyr_arrow_id_"
+      )
+    }
+    # Freeze the public schema before branches change projections: Arrow's
+    # computed sort fields must stay inside their source relation (#895).
+    # collapse() wraps the query without reading or materializing rows.
+    .data <- dplyr::collapse(.data)
+    .data <- isolate_arrow_partitions(.data)
+    if (length(plan$sets) > 1L) {
+      arrow_source <- .data
+      arrow_marker <- new.env(parent = emptyenv())
+      .data <- mark_arrow_expansion_input(.data, arrow_marker)
+    }
+  }
+  if (identical(backend$kind, "dtplyr") && length(plan$sets) > 1L) {
+    .data <- dtplyr_expand_shared_input(.data)
+  }
+  # A columnless data.table has zero rows and no dimensions to label, so
+  # each expansion branch is also empty and columnless.
+  empty_columnless_branch <- backend$invents_row_on_column_add &&
+    length(get_col_names(.data, dplyr::everything())) == 0L
+
+  branches <- Map(
+    function(grouping_set, set_id) {
+      result <- label_margin_branch(
+        .data,
+        plan = plan,
+        grouping_set = grouping_set,
+        margin_labels = margin_labels,
+        prototypes = column_info$prototypes,
+        factor_info = column_info$factors
+      )
+      omitted_identity <- intersect(
+        names(identity_cols),
+        setdiff(plan$dimensions, grouping_set)
+      )
+      if (length(omitted_identity) > 0L) {
+        # Only nesting supplies identity columns, and it expands through this
+        # adapter only for a dtplyr step. dtplyr translates `n()` to `.N`,
+        # which cannot be evaluated beside a source column of that name, so an
+        # existing column supplies branch size.
+        size_col <- margin_col_names(result)[[1L]]
+        result <- margin_safe_column_reads(
+          result, size_col,
+          function(source, safe_name) {
+            missing_exprs <- lapply(omitted_identity, function(col) {
+              size <- deferred_export_call(
+                "base", "length", margin_column_pronoun(safe_name(size_col))
+              )
+              deferred_export_call(
+                "vctrs", "vec_rep", identity_missing[[col]], size
+              )
+            })
+            names(missing_exprs) <- unname(identity_cols[omitted_identity])
+            dplyr::mutate(source, !!!missing_exprs)
+          }
+        )
+      }
+
+      add_grouping_set_id(
+        result,
+        set_id_name,
+        set_id,
+        empty_columnless_branch = empty_columnless_branch
+      )
+    },
+    plan$sets,
+    plan$set_ids
+  )
+
+  if (
+    identical(backend$kind, "sql") &&
+      length(branches) > 1L &&
+      length(plan$dimensions) > 0L
+  ) {
+    # The first compound arm supplies the source column's collation even
+    # when the first grouping set omits that dimension.
+    anchor <- sql_margin_type_anchor(
+      .data,
+      branches[[1L]],
+      source_columns = get_col_names(.data, dplyr::everything()),
+      source_displays = labelled_margin_dimensions(margin_labels)
+    )
+    branches <- c(list(anchor), branches)
+  }
+
+  if (identical(backend$kind, "arrow") && length(plan$dimensions) > 0L) {
+    # Arrow can restore a Dataset partition value over a labelled dimension
+    # when projecting a union (#750). Carry dimensions under private names
+    # across that union so its projection cannot match source partition names.
+    dimensions <- plan$dimensions
+    private <- new_margin_internal_names(
+      length(dimensions),
+      c(source_names, set_id_name, public_id),
+      prefix = "..marginplyr_arrow_dimension_"
+    )
+    aliases <- stats::setNames(dimensions, private)
+    branches <- lapply(branches, function(branch) {
+      dplyr::rename(branch, dplyr::all_of(aliases))
+    })
+    result <- combine_margin_branches(branches)
+    public <- stats::setNames(private, dimensions)
+    result <- dplyr::rename(result, dplyr::all_of(public))
+  } else {
+    result <- combine_margin_branches(branches)
+  }
+  if (!is.null(shared)) {
+    result <- sql_expand_shared_result(result, shared, backend)
+  }
+
+  if (!identical(set_id_name, public_id)) {
+    result <- dplyr::mutate(
+      result, !!public_id := !!rlang::sym(set_id_name), !!set_id_name := NULL
+    )
+  }
+  if (!is.null(arrow_source)) {
+    result <- defer_arrow_expansion(result, arrow_source, arrow_marker)
+  }
+  result
+}

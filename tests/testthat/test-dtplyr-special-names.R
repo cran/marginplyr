@@ -1,0 +1,826 @@
+test_that("dtplyr expansion reads a .N dimension without losing its name", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c("b", "a"), value = 1:2)
+  source <- dtplyr::lazy_dt(input)
+  query <- expand_with_margins(source, .grouping = rollup(.N))
+  expect_s3_class(query, "dtplyr_step")
+  actual <- dplyr::collect(query)
+  expected <- expand_with_margins(input, .grouping = rollup(.N))
+  expect_equal(actual, tibble::as_tibble(expected))
+  expect_identical(input$.N, c("b", "a"))
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr Total share reads a .I source summary", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(value = 2)
+  source <- dtplyr::lazy_dt(input)
+  query <- summarize_with_margins(
+    source, .I = sum(value), p = share_of_total(.I)
+  )
+  expect_s3_class(query, "dtplyr_step")
+  expect_identical(dplyr::collect(query), tibble::tibble(.I = 2, p = 1))
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr special dimensions support labels and orders", {
+  skip_if_suggest_absent("dtplyr")
+  for (column in c(".N", ".I", ".SD", ".GRP", ".NGRP")) {
+    input <- tibble::tibble(key = c("b", "a"), value = 1:2)
+    names(input)[1L] <- column
+    grouping <- rollup(dplyr::all_of(column))
+    for (label in list("Total", NULL)) {
+      for (sort in c("first", "last")) {
+        info <- paste(column, if (is.null(label)) "missing" else "text", sort)
+        source <- dtplyr::lazy_dt(input)
+        expected_summary <- summarize_with_margins(
+          input, n = dplyr::n(), .grouping = grouping,
+          .margin_label = label, .sort = sort
+        )
+        summary <- summarize_with_margins(
+          source, n = dplyr::n(), .grouping = grouping,
+          .margin_label = label, .sort = sort
+        )
+        expect_s3_class(summary, "dtplyr_step")
+        expect_equal(
+          dplyr::collect(summary), tibble::as_tibble(expected_summary),
+          info = info
+        )
+        expected_expansion <- expand_with_margins(
+          input, .grouping = grouping, .margin_label = label, .sort = sort
+        )
+        expansion <- expand_with_margins(
+          source, .grouping = grouping, .margin_label = label, .sort = sort
+        )
+        expect_equal(
+          dplyr::collect(expansion), tibble::as_tibble(expected_expansion),
+          info = info
+        )
+        expect_identical(dplyr::collect(source), input, info = info)
+      }
+    }
+  }
+})
+
+test_that("dtplyr summaries accept special fixed keys", {
+  skip_if_suggest_absent("dtplyr")
+  for (column in c(".N", ".I", ".SD", ".GRP", ".NGRP")) {
+    input <- tibble::tibble(key = c("b", "a"), value = 1:2)
+    names(input)[1L] <- column
+    source <- dtplyr::lazy_dt(input)
+    for (grouped in c(FALSE, TRUE)) {
+      if (grouped) {
+        local <- dplyr::group_by(input, dplyr::across(dplyr::all_of(column)))
+        lazy <- dplyr::group_by(source, dplyr::across(dplyr::all_of(column)))
+        if (!identical(column, ".I")) {
+          ordinary <- dplyr::collect(dplyr::summarise(lazy, n = dplyr::n()))
+          expect_identical(names(ordinary), c(column, "n"))
+          expect_identical(ordinary[[column]], c("a", "b"))
+        }
+        actual <- dplyr::collect(summarize_with_margins(
+          lazy, n = dplyr::n(), .grouping = grouping_set(), .sort = "last"
+        ))
+        expected <- summarize_with_margins(
+          local, n = dplyr::n(), .grouping = grouping_set(), .sort = "last"
+        )
+      } else {
+        actual <- dplyr::collect(summarize_with_margins(
+          source, n = dplyr::n(), .by = dplyr::all_of(column),
+          .grouping = grouping_set(), .sort = "last"
+        ))
+        expected <- summarize_with_margins(
+          input, n = dplyr::n(), .by = dplyr::all_of(column),
+          .grouping = grouping_set(), .sort = "last"
+        )
+      }
+      expect_equal(actual, tibble::as_tibble(expected),
+                   info = paste(column, grouped))
+    }
+  }
+})
+
+test_that("dtplyr labelled rollups preserve special fixed keys", {
+  skip_if_suggest_absent("dtplyr")
+  for (column in c(".N", ".I", ".SD", ".GRP", ".NGRP")) {
+    for (size in 0:2) {
+      input <- data.table::data.table(
+        fixed = c("u", "v")[seq_len(size)],
+        g = c("a", "b")[seq_len(size)],
+        value = c(1, 3)[seq_len(size)]
+      )
+      data.table::setnames(input, "fixed", column)
+      before <- data.table::copy(input)
+      local <- tibble::as_tibble(input)
+      source <- dtplyr::lazy_dt(input)
+      source_before <- dplyr::collect(source)
+      for (grouped in c(FALSE, TRUE)) {
+        local_input <- if (grouped) {
+          dplyr::group_by(local, dplyr::across(dplyr::all_of(column)))
+        } else {
+          local
+        }
+        lazy_input <- if (grouped) {
+          dplyr::group_by(source, dplyr::across(dplyr::all_of(column)))
+        } else {
+          source
+        }
+        for (id in list(NULL, "set")) {
+          for (sort in c("none", "first", "last")) {
+            for (label in list("Total", NULL)) {
+              run <- function(data) {
+                if (grouped) {
+                  summarize_with_margins(
+                    data, total = sum(value), .grouping = rollup(g),
+                    .id = id, .sort = sort, .margin_label = label
+                  )
+                } else {
+                  summarize_with_margins(
+                    data, total = sum(value), .by = dplyr::all_of(column),
+                    .grouping = rollup(g), .id = id, .sort = sort,
+                    .margin_label = label
+                  )
+                }
+              }
+              query <- run(lazy_input)
+              expect_s3_class(query, "dtplyr_step")
+              actual <- dplyr::collect(query)
+              expected <- tibble::as_tibble(run(local_input))
+              if (identical(sort, "none")) {
+                actual <- dplyr::arrange(
+                  actual, dplyr::across(dplyr::all_of(c(column, "g")))
+                )
+                expected <- dplyr::arrange(
+                  expected, dplyr::across(dplyr::all_of(c(column, "g")))
+                )
+              }
+              expect_equal(actual, expected,
+                           info = paste(column, size, grouped, id, sort, label))
+              expect_identical(input, before)
+              expect_identical(dplyr::collect(source), source_before)
+            }
+          }
+        }
+      }
+    }
+  }
+})
+
+test_that("dtplyr special source summaries support Parent and Total shares", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(g = c("a", "b"), value = c(2, 3))
+  for (column in c(".I", ".GRP", ".NGRP")) {
+    for (sort in c("none", "first", "last")) {
+      for (label in list("Total", NULL)) {
+        source <- dtplyr::lazy_dt(input)
+        run <- function(data, kind) {
+          if (identical(kind, "total")) {
+            summarize_with_margins(
+              data, !!column := sum(value),
+              p = share_of_total(!!rlang::sym(column)),
+              .grouping = rollup(g), .sort = sort, .margin_label = label
+            )
+          } else {
+            summarize_with_margins(
+              data, !!column := sum(value),
+              p = share_of_parent(!!rlang::sym(column)),
+              .grouping = rollup(g), .sort = sort, .margin_label = label
+            )
+          }
+        }
+        for (kind in c("total", "parent")) {
+          expected <- run(input, kind)
+          query <- run(source, kind)
+          actual <- dplyr::collect(query)
+          if (identical(sort, "none")) {
+            actual <- dplyr::arrange(actual, g)
+            expected <- dplyr::arrange(expected, g)
+          }
+          info <- paste(column, sort, if (is.null(label)) "NA" else label)
+          expect_equal(actual, tibble::as_tibble(expected), info = info)
+          expect_identical(dplyr::collect(source), input)
+        }
+      }
+    }
+  }
+})
+
+test_that("dtplyr special share sources support empty input", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(g = character(), value = numeric())
+  source <- dtplyr::lazy_dt(input)
+  for (column in c(".I", ".GRP", ".NGRP")) {
+    total <- function(data) {
+      summarize_with_margins(
+        data, !!column := sum(value),
+        p = share_of_total(!!rlang::sym(column))
+      )
+    }
+    parent <- function(data) {
+      summarize_with_margins(
+        data, !!column := sum(value),
+        p = share_of_parent(!!rlang::sym(column)),
+        .grouping = rollup(g), .margin_label = NULL
+      )
+    }
+    for (run in list(total, parent)) {
+      query <- run(source)
+      expect_s3_class(query, "dtplyr_step")
+      expect_equal(dplyr::collect(query), tibble::as_tibble(run(input)),
+                   info = column)
+    }
+  }
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr special dimensions cover empty inputs and one-set plans", {
+  skip_if_suggest_absent("dtplyr")
+  for (column in c(".N", ".I", ".SD", ".GRP", ".NGRP")) {
+    for (size in c(0L, 1L)) {
+      input <- tibble::tibble(key = rep("a", size), value = rep(2L, size))
+      names(input)[1L] <- column
+      source <- dtplyr::lazy_dt(input)
+      grouping <- grouping_set(dplyr::all_of(column))
+      expected <- summarize_with_margins(
+        input, n = dplyr::n(), .grouping = grouping,
+        .margin_label = NULL
+      )
+      query <- summarize_with_margins(
+        source, n = dplyr::n(), .grouping = grouping,
+        .margin_label = NULL
+      )
+      expect_equal(dplyr::collect(query), tibble::as_tibble(expected),
+                   info = paste(column, size))
+      expected_expansion <- expand_with_margins(
+        input, .grouping = grouping, .margin_label = NULL
+      )
+      expansion <- expand_with_margins(
+        source, .grouping = grouping, .margin_label = NULL
+      )
+      expect_equal(
+        dplyr::collect(expansion), tibble::as_tibble(expected_expansion),
+        info = paste(column, size)
+      )
+    }
+  }
+})
+
+test_that("dtplyr contextual across shares read special source names", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(g = c("a", "b"), value = c(2, 3))
+  for (column in c(".I", ".GRP", ".NGRP")) {
+    run <- function(data) {
+      summarize_with_margins(
+        data, !!column := sum(value),
+        dplyr::across(dplyr::all_of(column), share_of_total,
+                      .names = "{.col}_share"),
+        .grouping = rollup(g)
+      )
+    }
+    expected <- run(input)
+    source <- dtplyr::lazy_dt(input)
+    query <- run(source)
+    actual <- dplyr::collect(query)
+    expect_equal(
+      dplyr::arrange(actual, g),
+      tibble::as_tibble(dplyr::arrange(expected, g)),
+      info = column
+    )
+    expect_identical(dplyr::collect(source), input)
+  }
+})
+
+test_that("dtplyr factor labels retain a special dimension name", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(
+    .N = factor(c("b", "a"), levels = c("a", "b")),
+    value = 1:2
+  )
+  source <- dtplyr::lazy_dt(input)
+  expected <- summarize_with_margins(
+    input, n = dplyr::n(), .grouping = rollup(.N), .sort = "last"
+  )
+  query <- summarize_with_margins(
+    source, n = dplyr::n(), .grouping = rollup(.N), .sort = "last"
+  )
+  expect_equal(dplyr::collect(query), tibble::as_tibble(expected))
+})
+
+test_that("dtplyr shares retain original special dimension values", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c("a", "b"), value = c(2, 3))
+  source <- dtplyr::lazy_dt(input)
+  run <- function(data) {
+    summarize_with_margins(
+      data, total = sum(value),
+      parent = share_of_parent(total), of_total = share_of_total(total),
+      .grouping = rollup(.N), .sort = "last"
+    )
+  }
+  query <- run(source)
+  expect_s3_class(query, "dtplyr_step")
+  actual <- dplyr::collect(query)
+  expect_equal(actual, tibble::as_tibble(run(input)))
+  expect_identical(actual$.N, c("a", "b", "Total"))
+  expect_equal(actual$total, c(2, 3, 5))
+  expect_identical(actual$of_total, c(0.4, 0.6, 1))
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr expansion reorders a special payload with missing labels", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = 1:2, g = c("a", "b"))
+  source <- dtplyr::lazy_dt(input)
+  run <- function(data) {
+    expand_with_margins(data, .grouping = rollup(g), .margin_label = NULL)
+  }
+  query <- run(source)
+  expect_s3_class(query, "dtplyr_step")
+  expect_equal(dplyr::collect(query), tibble::as_tibble(run(input)))
+  expect_identical(dplyr::collect(source), input)
+})
+
+# The public result has an order only when a Margin order was requested.
+expect_dtplyr_margin_result <- function(query, expected, sort, info) {
+  actual <- dplyr::collect(query)
+  expected <- tibble::as_tibble(expected)
+  if (identical(sort, "none")) {
+    order_rows <- function(data) {
+      indices <- do.call(order, c(unname(as.list(data)), list(na.last = TRUE)))
+      tibble::as_tibble(data[indices, , drop = FALSE])
+    }
+    actual <- order_rows(actual)
+    expected <- order_rows(expected)
+  }
+  expect_equal(actual, expected, info = info)
+}
+
+test_that("dtplyr special dimensions retain typed share keys", {
+  skip_if_suggest_absent("dtplyr")
+  specials <- c(".N", ".I", ".SD", ".GRP", ".NGRP")
+  sorts <- c("none", "first", "last")
+  for (column in specials) {
+    for (factor_dimension in c(FALSE, TRUE)) {
+      for (label in list("Total", NULL, NA_character_)) {
+        for (sort in sorts) {
+          size <- match(sort, sorts) - 1L
+          values <- rep(c("a", "b", "a"), length.out = size)
+          if (factor_dimension) {
+            values <- factor(values, levels = c("a", "b"))
+          }
+          input <- tibble::tibble(
+            key = values, value = rep(c(2, 3), length.out = size)
+          )
+          names(input)[1L] <- column
+          source <- dtplyr::lazy_dt(input)
+          grouping <- rollup(dplyr::all_of(column))
+          run <- function(data) {
+            summarize_with_margins(
+              data, total = sum(value),
+              parent = share_of_parent(total),
+              of_total = share_of_total(total),
+              .grouping = grouping, .margin_label = label,
+              .sort = sort, .id = "set"
+            )
+          }
+          query <- run(source)
+          expect_s3_class(query, "dtplyr_step")
+          info <- paste(column, factor_dimension, if (is.null(label)) {
+            "NULL"
+          } else if (is.na(label)) {
+            "NA"
+          } else {
+            label
+          }, sort)
+          expect_dtplyr_margin_result(query, run(input), sort, info)
+          expect_identical(dplyr::collect(source), input, info = info)
+        }
+      }
+    }
+  }
+})
+
+test_that("dtplyr special share dimensions partition composite rollups", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(
+    fixed = c("east", "east", "west"),
+    .N = c("a", "b", "a"), g = c("x", "y", "x"),
+    value = c(2, 3, 4)
+  )
+  source <- dtplyr::lazy_dt(input)
+  run <- function(data) {
+    summarize_with_margins(
+      data, total = sum(value),
+      parent = share_of_parent(total), of_total = share_of_total(total),
+      .by = fixed, .grouping = rollup(.N, g),
+      .margin_label = NULL, .sort = "last", .id = "set"
+    )
+  }
+  expect_dtplyr_margin_result(run(source), run(input), "last", "composite")
+  expect_identical(dplyr::collect(source), input)
+
+  duplicate <- function(data) {
+    summarize_with_margins(
+      data, total = sum(value),
+      parent = share_of_parent(total), of_total = share_of_total(total),
+      .by = fixed, .grouping = rollup(.N, .N),
+      .duplicates = "keep", .margin_label = NA_character_, .id = "set",
+      .sort = "first"
+    )
+  }
+  expect_dtplyr_margin_result(duplicate(source), duplicate(input),
+                              "first", "duplicate")
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr expansion preserves special names in every column role", {
+  skip_if_suggest_absent("dtplyr")
+  specials <- c(".N", ".I", ".SD", ".GRP", ".NGRP", ".BY", ".EACHI")
+  sorts <- c("none", "first", "last")
+  for (column in specials) {
+    for (role in c("dimension", "fixed", "payload")) {
+      for (label in list("Total", NULL, NA_character_)) {
+        for (sort in sorts) {
+          size <- match(sort, sorts) - 1L
+          input <- tibble::tibble(
+            g = rep(c("a", "b"), length.out = size),
+            special = seq_len(size), value = seq_len(size)
+          )
+          if (identical(role, "payload")) {
+            input <- input[c("special", "g", "value")]
+          }
+          names(input)[names(input) == "special"] <- column
+          source <- dtplyr::lazy_dt(input)
+          grouping <- if (identical(role, "dimension")) {
+            rollup(dplyr::all_of(column))
+          } else {
+            rollup(g)
+          }
+          run <- function(data) {
+            expand_with_margins(
+              data,
+              .by = if (identical(role, "fixed")) dplyr::all_of(column),
+              .grouping = grouping, .margin_label = label,
+              .sort = sort, .id = "set"
+            )
+          }
+          info <- paste(column, role, if (is.null(label)) {
+            "NULL"
+          } else if (is.na(label)) {
+            "NA"
+          } else {
+            label
+          }, sort)
+          query <- run(source)
+          expect_s3_class(query, "dtplyr_step")
+          expect_dtplyr_margin_result(query, run(input), sort, info)
+          expect_identical(dplyr::collect(source), input, info = info)
+        }
+      }
+    }
+  }
+})
+
+test_that("dtplyr one-set expansion reorders special payloads without an id", {
+  skip_if_suggest_absent("dtplyr")
+  for (column in c(".N", ".I", ".SD", ".GRP", ".NGRP", ".BY")) {
+    for (size in c(0L, 3L)) {
+      input <- tibble::tibble(special = seq_len(size),
+                              g = rep(c("a", "b"), length.out = size))
+      names(input)[1L] <- column
+      source <- dtplyr::lazy_dt(input)
+      for (sort in c("none", "first", "last")) {
+        run <- function(data) {
+          expand_with_margins(
+            data, .grouping = grouping_set(g),
+            .margin_label = NA_character_, .sort = sort
+          )
+        }
+        query <- run(source)
+        expect_s3_class(query, "dtplyr_step")
+        expect_dtplyr_margin_result(query, run(input), sort,
+                                    paste(column, size, sort))
+        expect_identical(dplyr::collect(source), input)
+      }
+    }
+  }
+})
+
+test_that("dtplyr special share failures leave the source unchanged", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c("a", "b"), value = c(2, 3))
+  source <- dtplyr::lazy_dt(input)
+  query <- summarize_with_margins(
+    source, total = as.Date("2026-01-01"),
+    p = share_of_total(total), .grouping = rollup(.N)
+  )
+  expect_s3_class(query, "dtplyr_step")
+  expect_error(dplyr::collect(query), class = "marginplyr_error")
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr ordinary summaries read the .N dimension and count rows", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c(10L, 10L, 20L))
+  source <- dtplyr::lazy_dt(input)
+  run <- function(data) {
+    summarize_with_margins(
+      data, total = sum(.data[[".N"]]), count = dplyr::n(),
+      .grouping = rollup(.N), .id = "set", .sort = "last",
+      .margin_label = NULL
+    )
+  }
+  query <- run(source)
+  expect_s3_class(query, "dtplyr_step")
+  expect_identical(dplyr::collect(query), tibble::tibble(
+    .N = c(10L, 20L, NA_integer_), set = c(1L, 1L, 2L),
+    total = c(20L, 20L, 40L), count = c(2L, 1L, 3L)
+  ))
+  expect_identical(dplyr::collect(query), run(input))
+  expect_identical(dplyr::collect(source), input)
+})
+
+test_that("dtplyr ordinary reads keep every special key role", {
+  skip_if_suggest_absent("dtplyr")
+  fixture <- tibble::tibble(key = c(10L, 10L, 20L), x = c(2L, 3L, 5L))
+  run <- function(data, name, role) {
+    key <- rlang::sym(name)
+    dollar <- rlang::call2("$", rlang::sym(".data"), key)
+    if (identical(role, "inherited")) {
+      data <- dplyr::group_by(data, !!key)
+    }
+    summarize_with_margins(
+      data, bare = sum(!!key), dollar = sum(!!dollar),
+      bracket = sum(.data[[name]]), count = dplyr::n(),
+      .by = !!if (identical(role, "fixed")) key else NULL,
+      .grouping = if (identical(role, "dimension")) rollup(dplyr::all_of(name)),
+      .margin_label = NULL, .id = "set", .sort = "last"
+    )
+  }
+  safe <- dtplyr::lazy_dt(fixture)
+  for (name in c(".N", ".I", ".SD", ".GRP", ".NGRP")) {
+    input <- data.table::as.data.table(fixture)
+    data.table::setnames(input, "key", name)
+    before <- data.table::copy(input)
+    source <- dtplyr::lazy_dt(input, immutable = TRUE)
+    local <- tibble::as_tibble(input)
+    for (role in c("dimension", "fixed", "inherited")) {
+      info <- paste(name, role)
+      query <- run(source, name, role)
+      expect_s3_class(query, "dtplyr_step")
+      actual <- dplyr::collect(query)
+      expected <- run(local, name, role)
+      renamed <- dplyr::collect(run(safe, "key", role))
+      names(renamed)[[1L]] <- name
+      expect_identical(actual, expected, info = info)
+      expect_identical(actual, renamed, info = info)
+      expect_identical(input, before, info = info)
+    }
+    expect_identical(dplyr::collect(source), local)
+  }
+})
+
+test_that("dtplyr key reads preserve lexical names and unnamed outputs", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c(10L, 10L, 20L), x = c(2L, 3L, 5L))
+  # Match the special variable spelling in a caller function lookup.
+  .N <- function() 5L # nolint: object_name_linter.
+  # The formal deliberately shadows the data.table special name.
+  lexical <- rlang::expr((function(.N) .N)(2L)) # nolint: object_name_linter.
+  local_summary <- rlang::quo(base::local({
+    outer_total <- sum(.N)
+    # The assignment introduces the same spelling in the child scope.
+    .N <- c(7L, 8L) # nolint: object_name_linter.
+    outer_total + sum(.N)
+  }))
+  field <- list(.N = 4L)
+  name <- "x"
+  run <- function(data) {
+    # Use the candidate alias spelling to exercise a caller binding collision.
+    ..marginplyr_read_key_1 <- 1L # nolint: object_name_linter.
+    summarize_with_margins(
+      data, sum(.N),
+      total = sum((.N)) + !!lexical + .N() + field$.N +
+        ..marginplyr_read_key_1,
+      other = sum(.data[[name]]), literal = deparse(base::quote(.N)),
+      nested = base::with(list(.N = c(7L, 8L)), sum(.N)),
+      nested_bare = with(list(.N = c(7L, 8L)), sum(.N)),
+      eval_value = base::eval(quote(sum(.N)), list(.N = c(7L, 8L))),
+      evalq_value = base::evalq(sum(.N), envir = list(.N = c(7L, 8L))),
+      local_value = 0L + !!local_summary,
+      .grouping = rollup(.N), .margin_label = NULL, .sort = "last"
+    )
+  }
+  query <- run(dtplyr::lazy_dt(input))
+  expect_s3_class(query, "dtplyr_step")
+  expect_identical(dplyr::collect(query), run(input))
+})
+
+test_that("dtplyr special key reads respect a local loop index", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c(10L, 10L, 20L))
+  expressions <- alist(
+    base::local({
+      for (.N in 1:2) i <- 7L + .N
+      i + .N
+    }),
+    (function() {
+      for (.N in 1:2) i <- 7L + .N
+      i + .N
+    })()
+  )
+  run <- function(data, column, expression) {
+    summarize_with_margins(
+      data, observed = !!expression, .grouping = rollup(dplyr::all_of(column)),
+      .margin_label = NULL, .sort = "last"
+    )
+  }
+  for (expression in expressions) {
+    query <- run(dtplyr::lazy_dt(input), ".N", expression)
+    expect_s3_class(query, "dtplyr_step")
+    expected <- run(input, ".N", expression)
+    expect_identical(expected$observed, rep(11L, 3L))
+    safe <- dplyr::rename(input, key = .N)
+    renamed <- dplyr::collect(run(dtplyr::lazy_dt(safe), "key", expression))
+    expect_identical(renamed$observed, expected$observed)
+    expect_identical(dplyr::collect(query), expected)
+  }
+})
+
+test_that("dtplyr defers a malformed evaluation call to collection", {
+  skip_if_suggest_absent("dtplyr")
+  source <- dtplyr::lazy_dt(tibble::tibble(.N = c(10L, 10L, 20L)))
+  query <- summarize_with_margins(
+    source,
+    value = base::evalq(sum(.N), envir = list(.N = c(7L, 8L)), unused = 0L),
+    .grouping = rollup(.N), .margin_label = NULL
+  )
+  expect_s3_class(query, "dtplyr_step")
+  expect_error(dplyr::collect(query), "unused argument")
+})
+
+test_that("dtplyr reads a special key before binding a local loop index", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c(10L, 10L, 20L))
+  run <- function(data, key) {
+    expr <- substitute(base::local({
+      for (.N in seq_len(sum(KEY) %/% 20L + 1L)) i <- 7L + .N
+      i + .N
+    }), list(KEY = key))
+    summarize_with_margins(
+      data, observed = !!expr,
+      .grouping = rollup(dplyr::all_of(as.character(key))),
+      .margin_label = NULL, .sort = "last"
+    )
+  }
+  query <- run(dtplyr::lazy_dt(input), quote(.N))
+  expect_s3_class(query, "dtplyr_step")
+  expected <- run(input, quote(.N))
+  expect_identical(expected$observed, c(11L, 11L, 13L))
+  safe <- dtplyr::lazy_dt(dplyr::rename(input, key = .N))
+  renamed <- dplyr::collect(run(safe, quote(key)))
+  expect_identical(renamed$observed, expected$observed)
+  expect_identical(dplyr::collect(query), expected)
+})
+
+test_that("dtplyr key reads retain lexical effects of base control calls", {
+  skip_if_suggest_absent("dtplyr")
+  source <- dtplyr::lazy_dt(tibble::tibble(.N = c(10L, 10L, 20L)))
+  holder <- new.env()
+  query <- summarize_with_margins(
+    source,
+    selected = base::local({
+      switch(1L, {
+        # The selected arm shadows the special column in this child scope.
+        .N <- 7L # nolint: object_name_linter.
+      }, 0L)
+      .N
+    }),
+    forced = base::local({
+      force({
+        # The forced expression shadows the special column.
+        .N <- 8L # nolint: object_name_linter.
+      })
+      .N
+    }),
+    retained = base::local({
+      # The short-circuited removal leaves this local binding in place.
+      .N <- 9L # nolint: object_name_linter.
+      FALSE && is.null(rm(.N))
+      .N
+    }),
+    removed = base::local({
+      # Removing the local binding exposes the special column again.
+      .N <- 9L # nolint: object_name_linter.
+      rm(.N)
+      sum(.N)
+    }),
+    listed = base::local({
+      # A literal list removal of this binding exposes the special column.
+      .N <- 9L # nolint: object_name_linter.
+      rm(list = c(".N"))
+      sum(.N)
+    }),
+    external = base::local({
+      # A removal from another known environment keeps this binding.
+      .N <- 5L # nolint: object_name_linter.
+      rm(list = character(), envir = holder)
+      .N
+    }),
+    child = base::local({
+      # The shadowing binding survives a removal in a child scope.
+      .N <- 6L # nolint: object_name_linter.
+      local({
+        # The child's own binding of the spelling is what its removal drops.
+        .N <- 1L # nolint: object_name_linter.
+        rm(.N)
+      })
+      .N
+    }),
+    .grouping = rollup(.N), .margin_label = NULL, .sort = "last"
+  )
+  expect_identical(dplyr::collect(query), tibble::tibble(
+    .N = c(10L, 20L, NA_integer_), selected = rep(7L, 3L),
+    forced = rep(8L, 3L), retained = rep(9L, 3L),
+    removed = c(20L, 20L, 40L), listed = c(20L, 20L, 40L),
+    external = rep(5L, 3L), child = rep(6L, 3L)
+  ))
+})
+
+test_that("dtplyr key reads leave qualified and caller lookups alone", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c(10L, 10L, 20L), x = c(2L, 3L, 5L))
+  # The caller binding shares the special column's spelling.
+  .N <- 3L # nolint: object_name_linter.
+  # Injected, the subscripts reach dtplyr as written; inline, rlang would
+  # replace each with its value when the summary is captured.
+  read <- quote(.data[[paste0(".", "N")]])
+  other <- quote(.data[[paste0("x")]])
+  run <- function(data) {
+    summarize_with_margins(
+      data,
+      total = sum(!!read),
+      other = sum(!!other),
+      caller = .env$.N + sum(.N),
+      exported = is.null(data.table::.N),
+      .grouping = rollup(.N), .margin_label = NULL, .sort = "last"
+    )
+  }
+  expected <- tibble::tibble(
+    .N = c(10L, 20L, NA_integer_), total = c(20L, 20L, 40L),
+    other = c(5L, 5L, 10L), caller = c(23L, 23L, 43L), exported = rep(TRUE, 3L)
+  )
+  expect_identical(run(input), expected)
+  query <- run(dtplyr::lazy_dt(input))
+  expect_s3_class(query, "dtplyr_step")
+  expect_identical(dplyr::collect(query), expected)
+})
+
+test_that("dtplyr key reads resolve a nested quosure in its own scope", {
+  skip_if_suggest_absent("dtplyr")
+  input <- tibble::tibble(.N = c(10L, 10L, 20L))
+  run <- function(data, key) {
+    # The removal is written where `rm` is base R's.
+    removal <- rlang::new_quosure(rlang::expr(rm(!!key)), environment())
+    caller <- function() {
+      # The summary's own scope holds an inert `rm`.
+      rm <- function(...) NULL
+      expr <- rlang::expr(base::local({
+        !!key <- 9L
+        !!removal
+        sum(!!key)
+      }))
+      summarize_with_margins(
+        data, kept = !!expr,
+        .grouping = rollup(dplyr::all_of(as.character(key))),
+        .margin_label = NULL, .sort = "last"
+      )
+    }
+    caller()
+  }
+  query <- run(dtplyr::lazy_dt(input), quote(.N))
+  expect_s3_class(query, "dtplyr_step")
+  safe <- dtplyr::lazy_dt(dplyr::rename(input, key = .N))
+  renamed <- dplyr::collect(run(safe, quote(key)))
+  expect_identical(renamed$kept, c(20L, 20L, 40L))
+  expect_identical(dplyr::collect(query)$kept, renamed$kept)
+})
+
+test_that("dtplyr key reads follow an unreadable removal to the column", {
+  skip_if_suggest_absent("dtplyr")
+  source <- dtplyr::lazy_dt(tibble::tibble(.N = c(10L, 10L, 20L)))
+  query <- summarize_with_margins(
+    source,
+    removed = base::local({
+      # A removal whose names are computed may drop the local binding. The
+      # binding deliberately shadows the data.table special name.
+      .N <- 9L # nolint: object_name_linter.
+      name <- ".N"
+      rm(list = name)
+      sum(.N)
+    }),
+    .grouping = rollup(.N), .margin_label = NULL, .sort = "last"
+  )
+  expect_identical(dplyr::collect(query), tibble::tibble(
+    .N = c(10L, 20L, NA_integer_), removed = c(20L, 20L, 40L)
+  ))
+})

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-25">
+
+<title>Grouping identity</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Grouping identity</h1>
+
+<p class="date">2026-11-25</p>
+</header>
+
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#four-related-values" id="toc-four-related-values"><span class="header-section-number">1</span> Four related values</a></li>
+  <li><a href="#why-a-rollup-skips-grouping-identifier-2" id="toc-why-a-rollup-skips-grouping-identifier-2"><span class="header-section-number">2</span> Why a rollup skips Grouping identifier 2</a></li>
+  <li><a href="#a-cube-includes-every-mask" id="toc-a-cube-includes-every-mask"><span class="header-section-number">3</span> A cube includes every mask</a></li>
+  <li><a href="#occurrence-does-not-promise-row-order" id="toc-occurrence-does-not-promise-row-order"><span class="header-section-number">4</span> Occurrence does not promise row order</a></li>
+  <li><a href="#inspect-a-grouping-plan-as-data" id="toc-inspect-a-grouping-plan-as-data"><span class="header-section-number">5</span> Inspect a Grouping plan as data</a></li>
+  <li><a href="#margin-labels-are-display-values" id="toc-margin-labels-are-display-values"><span class="header-section-number">6</span> Margin labels are display values</a></li>
+  <li><a href="#three-kinds-of-apparent-missingness" id="toc-three-kinds-of-apparent-missingness"><span class="header-section-number">7</span> Three kinds of apparent missingness</a></li>
+  <li><a href="#parent-lookup-is-structural" id="toc-parent-lookup-is-structural"><span class="header-section-number">8</span> Parent lookup is structural</a></li>
+  </ul>
+</nav>
+<p>A Margin result combines rows from several grouping sets. Visible values such as <code>&quot;Total&quot;</code> are useful for display, but they do not identify which grouping set produced a row. marginplyr provides two kinds of identifier for that purpose, and they answer different questions: a <em>Grouping set identifier</em> says where in the Grouping plan an occurrence sits, and a <em>Grouping identifier</em> says which dimensions are absent from a row.</p>
+<p>Read <a href="https://sayuks.github.io/marginplyr/vignettes/get_started.html">Get started</a> first if Grouping specifications are new to you. This article focuses on the difference between plan position, absence patterns, and displayed values.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(marginplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+</div>
+<h2 data-number="1" id="four-related-values"><span class="header-section-number">1</span> Four related values</h2>
+<p>Four interfaces answer those two questions. <code>.id</code> and <code>inspect_grouping()$set_id</code> are Grouping set identifiers; <code>grouping_bit()</code> and <code>grouping_id()</code> are Grouping identifiers. A Grouping set identifier can therefore distinguish repeated identical sets, and a Grouping identifier deliberately cannot.</p>
+<p>Repeat one grouping set and keep both occurrences:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(region),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">grouping_sets</span>(region, region),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.duplicates =</span> <span class="st">&quot;keep&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;occurrence&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region occurrence revenue absence
+1   East          1   11200       0
+2   West          1   12100       0
+3   East          2   11200       0
+4   West          2   12100       0</code></pre>
+</div>
+</div>
+<p><code>occurrence</code> is <code>1</code> for the first <code>(region)</code> set and <code>2</code> for the second, while <code>absence</code> is <code>0</code> for both: nothing is absent from either, so their Grouping identifier is the same.</p>
+<p>The <a href="https://sayuks.github.io/marginplyr/man/grouping_bit.html"><code>grouping_bit()</code> reference</a> compares all four values side by side and states their duplicate-occurrence rules. The rest of this article works through what that comparison means in practice.</p>
+<h2 data-number="2" id="why-a-rollup-skips-grouping-identifier-2"><span class="header-section-number">2</span> Why a rollup skips Grouping identifier 2</h2>
+<p>Inspect a two-dimension rollup:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rollup_plan <span class="ot">&lt;-</span> <span class="fu">inspect_grouping</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">.data =</span> retail_sales,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>rollup_plan</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 6
+  set_id fixed included        omitted         grouping_bits     grouping_id
+   &lt;int&gt; &lt;chr&gt; &lt;chr&gt;           &lt;chr&gt;           &lt;chr&gt;                   &lt;int&gt;
+1      1 ()    (region, store) ()              region=0, store=0           0
+2      2 ()    (region)        (store)         region=0, store=1           1
+3      3 ()    ()              (region, store) region=1, store=1           3</code></pre>
+</div>
+</div>
+<p>The last argument to <code>grouping_id(region, store)</code> is the least-significant bit:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Grouping set</th>
+<th style="text-align: right;"><code>region</code> bit</th>
+<th style="text-align: right;"><code>store</code> bit</th>
+<th style="text-align: right;">Binary mask</th>
+<th style="text-align: right;">Grouping identifier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(region, store)</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><code>00</code></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><code>(region)</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><code>01</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><code>()</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><code>11</code></td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Identifier <code>2</code> would be binary <code>10</code>: <code>region</code> absent while <code>store</code> remains. That is not part of the hierarchy declared by <code>rollup(region, store)</code>, so the identifier is absent. Grouping identifiers encode absence; they are not required to be consecutive.</p>
+<p>The Grouping set identifiers are a different sequence:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>rollup_result <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_bit =</span> <span class="fu">grouping_bit</span>(region),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">store_bit =</span> <span class="fu">grouping_bit</span>(store),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;occurrence&quot;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>rollup_result <span class="sc">|&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(occurrence, region_bit, store_bit, absence) <span class="sc">|&gt;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(occurrence)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  occurrence region_bit store_bit absence
+1          1          0         0       0
+2          2          0         1       1
+3          3          1         1       3</code></pre>
+</div>
+</div>
+<p>Here <code>.id</code> is <code>1L</code>, <code>2L</code>, and <code>3L</code>, while <code>absence</code> is <code>0L</code>, <code>1L</code>, and <code>3L</code>.</p>
+<h2 data-number="3" id="a-cube-includes-every-mask"><span class="header-section-number">3</span> A cube includes every mask</h2>
+<p><code>cube(region, store)</code> contains every subset, including <code>(store)</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cube_plan <span class="ot">&lt;-</span> <span class="fu">inspect_grouping</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">.data =</span> retail_sales,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">.grouping =</span> <span class="fu">cube</span>(region, store)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>cube_plan</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 6
+  set_id fixed included        omitted         grouping_bits     grouping_id
+   &lt;int&gt; &lt;chr&gt; &lt;chr&gt;           &lt;chr&gt;           &lt;chr&gt;                   &lt;int&gt;
+1      1 ()    (region, store) ()              region=0, store=0           0
+2      2 ()    (region)        (store)         region=0, store=1           1
+3      3 ()    (store)         (region)        region=1, store=0           2
+4      4 ()    ()              (region, store) region=1, store=1           3</code></pre>
+</div>
+</div>
+<p>Its absence masks are <code>00</code>, <code>01</code>, <code>10</code>, and <code>11</code>, so its Grouping identifiers are <code>0</code>, <code>1</code>, <code>2</code>, and <code>3</code>.</p>
+<h2 data-number="4" id="occurrence-does-not-promise-row-order"><span class="header-section-number">4</span> Occurrence does not promise row order</h2>
+<p><code>inspect_grouping()</code> returns rows in Grouping-plan order, but Margin-operation results have no implicit physical order. <code>.id</code> records which occurrence produced a row; it does not request an <code>ORDER BY</code> or sort rows within an occurrence. Asking for a Margin order with <code>.sort</code> is what does, and <code>.id</code> is then its final tiebreak rather than its key.</p>
+<p>Use <code>arrange()</code> explicitly whenever some other presentation order matters:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>rollup_result <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(occurrence, region, store)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region         store occurrence revenue region_bit store_bit absence
+1   East        Boston          1    6000          0         0       0
+2   East      New York          1    3000          0         0       0
+3   East          &lt;NA&gt;          1    2200          0         0       0
+4   West San Francisco          1    7200          0         0       0
+5   West       Seattle          1    4900          0         0       0
+6   East         Total          2   11200          0         1       1
+7   West         Total          2   12100          0         1       1
+8  Total         Total          3   23300          1         1       3</code></pre>
+</div>
+</div>
+<p>Do not use <code>.id</code> as a durable business key between results made from differently ordered or deduplicated Grouping specifications.</p>
+<h2 data-number="5" id="inspect-a-grouping-plan-as-data"><span class="header-section-number">5</span> Inspect a Grouping plan as data</h2>
+<p><code>inspect_grouping()</code> returns the plan as an ordinary local tibble without aggregating source rows, so its <code>set_id</code> and <code>grouping_id</code> columns can be filtered like any other data:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>rollup_plan <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(grouping_id <span class="sc">!=</span> <span class="dv">0</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(set_id, omitted, grouping_id)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  set_id omitted         grouping_id
+   &lt;int&gt; &lt;chr&gt;                 &lt;int&gt;
+1      2 (store)                   1
+2      3 (region, store)           3</code></pre>
+</div>
+</div>
+<p>The <a href="https://sayuks.github.io/marginplyr/man/inspect_grouping.html"><code>inspect_grouping()</code> reference</a> describes its text and list formats and the 31-dimension limit of <code>grouping_id</code>. <a href="https://sayuks.github.io/marginplyr/vignettes/database_backends.html">Database and lazy backends</a> renders the SQL one of these plans becomes.</p>
+<h2 data-number="6" id="margin-labels-are-display-values"><span class="header-section-number">6</span> Margin labels are display values</h2>
+<p>A Margin label replaces an omitted dimension for display. Changing the label does not change <code>.id</code>, Grouping bits, or a Grouping identifier:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>labeled_result <span class="ot">&lt;-</span> retail_sales <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2026</span>L, month <span class="sc">==</span> <span class="st">&quot;Jan&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.margin_label =</span> <span class="fu">c</span>(</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">region =</span> <span class="st">&quot;All regions&quot;</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">store =</span> <span class="st">&quot;All stores&quot;</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.id =</span> <span class="st">&quot;occurrence&quot;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>labeled_result <span class="sc">|&gt;</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(occurrence, region, store)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       region         store occurrence revenue absence
+1        East        Boston          1    6000       0
+2        East      New York          1    3000       0
+3        East          &lt;NA&gt;          1    2200       0
+4        West San Francisco          1    7200       0
+5        West       Seattle          1    4900       0
+6        East    All stores          2   11200       1
+7        West    All stores          2   12100       1
+8 All regions    All stores          3   23300       3</code></pre>
+</div>
+</div>
+<p>If a source value can equal a display label, retain <code>.id</code>, <code>grouping_bit()</code>, or <code>grouping_id()</code> instead of guessing from the visible value.</p>
+<h2 data-number="7" id="three-kinds-of-apparent-missingness"><span class="header-section-number">7</span> Three kinds of apparent missingness</h2>
+<p>Factors make three distinct situations visible:</p>
+<ol type="1">
+<li>An <strong>NA factor level</strong> belongs to the factor domain and can be used by an observation whose factor code is not missing.</li>
+<li>A <strong>source missing value</strong> has a missing factor code.</li>
+<li>A <strong>typed-missing Margin value</strong> marks a dimension omitted from a grouping set when <code>.margin_label = NULL</code> or <code>NA_character_</code>.</li>
+</ol>
+<p>The first two can both print as <code>&lt;NA&gt;</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="fu">structure</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">1</span>L, <span class="dv">2</span>L, <span class="cn">NA_integer_</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;kept&quot;</span>, <span class="cn">NA_character_</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">class =</span> <span class="st">&quot;factor&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(status)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;kept&quot; NA    </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">is.na</span>(status)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE FALSE  TRUE</code></pre>
+</div>
+</div>
+<p><code>NULL</code> preserves the NA level and uses a missing factor code for the Margin row:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>factor_result <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(status, <span class="at">value =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">records =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">status_is_margin =</span> <span class="fu">grouping_bit</span>(status),</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(status),</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.margin_label =</span> <span class="cn">NULL</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(factor_result<span class="sc">$</span>status)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;kept&quot; NA    </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">is.na</span>(factor_result<span class="sc">$</span>status)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE FALSE  TRUE  TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>factor_result <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(status_is_margin, status)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  status records status_is_margin
+1   kept       1                0
+2   &lt;NA&gt;       1                0
+3   &lt;NA&gt;       1                0
+4   &lt;NA&gt;       3                1</code></pre>
+</div>
+</div>
+<p>The structural flag, rather than the printed value, distinguishes a source missing value from the typed-missing Margin value. See the <a href="https://sayuks.github.io/marginplyr/man/margin_verbs.html#display-labels-and-grouping-identity"><code>margin_verbs</code> reference</a> for the complete eight-case <code>NA_character_</code>/<code>NULL</code> factor table, ordered-factor preservation, unused-level checks, and label positioning.</p>
+<h2 data-number="8" id="parent-lookup-is-structural"><span class="header-section-number">8</span> Parent lookup is structural</h2>
+<p><code>share_of_parent()</code> matches a row to its immediate less detailed rollup parent with internal Grouping identity and missing-safe key identity. It does not join on displayed Margin labels, and it does not use <code>.id</code> as a parent key:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>parent_result <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;East&quot;</span>),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">store =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="cn">NA_character_</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">20</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize_with_margins</span>(</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue),</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_share =</span> <span class="fu">share_of_parent</span>(revenue),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_of_total =</span> <span class="fu">share_of_total</span>(revenue),</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">absence =</span> <span class="fu">grouping_id</span>(region, store),</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.grouping =</span> <span class="fu">rollup</span>(region, store),</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">.margin_label =</span> <span class="cn">NULL</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>parent_result <span class="sc">|&gt;</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(absence, region, store)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  region store revenue revenue_share revenue_of_total absence
+1   East     A      80           0.8              0.8       0
+2   East  &lt;NA&gt;      20           0.2              0.2       0
+3   East  &lt;NA&gt;     100           1.0              1.0       1
+4   &lt;NA&gt;  &lt;NA&gt;     100           1.0              1.0       3</code></pre>
+</div>
+</div>
+<p>The included source <code>NA</code> store and the subtotal’s omitted <code>store</code> may display the same value, but their Grouping identities differ and Parent lookup remains unambiguous.</p>
+<p><code>share_of_total()</code> is identified the same way. Its denominator is the Grand total set, the grouping set in which every dimension is omitted, so it is defined for any plan containing one rather than for a rollup alone. See the <a href="https://sayuks.github.io/marginplyr/man/share_of_parent.html"><code>share_of_parent()</code> reference</a> for both helpers’ value, source-summary, ordering, and <code>across()</code> rules, and <a href="https://sayuks.github.io/marginplyr/vignettes/recipes.html#show-each-row-as-a-percent-of-a-level-further-up">Show each row as a percent of a level further up</a> for a denominator neither helper reaches, which a caller assembles from the same identity values.</p>
+
+
+
+
+
+</body></html>
